@@ -1,0 +1,2 @@
+report_year,report_month,invoices_issued,total_invoiced_amount,payments_received_count,total_payments_received,cohort_paid_by_month_end,cohort_outstanding_at_month_end,cohort_collection_rate_pct,cohort_paid_to_date,completed_visits,unique_patients_served
+2026,10,5,2190000.0,6,740000.0,740000.0,1450000.0,33.79,740000.0,5,5

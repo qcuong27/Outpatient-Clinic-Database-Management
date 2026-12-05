@@ -1,0 +1,12 @@
+invoice_id,patient_name,issue_date,total_amount,paid_amount,balance_due,payment_status
+24,Dang Van Giang,2026-11-05,690000.0,0.0,690000.0,Unpaid
+25,Trinh Van Nam,2026-11-07,460000.0,0.0,460000.0,Unpaid
+23,Le Van Cuong,2026-10-26,390000.0,0.0,390000.0,Unpaid
+22,Phan Thi Oanh,2026-10-23,340000.0,0.0,340000.0,Unpaid
+17,Ngo Thi Kim,2026-09-23,570000.0,250000.0,320000.0,Partially Paid
+19,Pham Thi Dung,2026-10-10,570000.0,250000.0,320000.0,Partially Paid
+20,Ly Thi Minh,2026-10-14,570000.0,330000.0,240000.0,Partially Paid
+18,Ly Thi Minh,2026-09-24,470000.0,250000.0,220000.0,Partially Paid
+15,Chu Thi Thao,2026-09-17,590000.0,410000.0,180000.0,Partially Paid
+21,Trinh Van Nam,2026-10-22,320000.0,160000.0,160000.0,Partially Paid
+14,Le Van Cuong,2026-09-08,220000.0,170000.0,50000.0,Partially Paid

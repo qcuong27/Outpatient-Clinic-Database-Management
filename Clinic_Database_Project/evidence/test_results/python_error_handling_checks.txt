@@ -1,0 +1,30 @@
+# 1) no credentials configured
+ERROR: Missing environment variable(s): CLINIC_DB_USER, CLINIC_DB_PASSWORD. Copy .env.example to .env and fill in your own values.
+exit code: 2
+
+# 2) unreachable server / wrong credentials
+ERROR: Cannot connect to MySQL at 127.0.0.1:3999 as 'nobody' (database 'clinic_db'): (2003, "Can't connect to MySQL server on '127.0.0.1' ([Errno 111] Connection refused)")
+exit code: 2
+
+# 3) invalid month passed to the stored procedure
+exit code: 2
+ERROR: database error 1644: Month must be between 1 and 12
+
+# 4) month without data (empty results are handled)
+exit code: 0
+=== 7. CALL sp_monthly_revenue_report(2001, 1) ===
+report_year                      2001.0
+report_month                        1.0
+invoices_issued                     0.0
+total_invoiced_amount               0.0
+payments_received_count             0.0
+total_payments_received             0.0
+cohort_paid_by_month_end            0.0
+cohort_outstanding_at_month_end     0.0
+cohort_collection_rate_pct          NaN
+cohort_paid_to_date                 0.0
+completed_visits                    0.0
+unique_patients_served              0.0
+
+(no daily activity in this month)
+

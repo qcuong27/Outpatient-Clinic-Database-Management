@@ -1,0 +1,4 @@
+payment_method,payments,amount_received,share_pct
+card,16,3510000.0,40.07
+transfer,13,2660000.0,30.37
+cash,14,2590000.0,29.57

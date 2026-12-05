@@ -1,0 +1,26 @@
+\section{Conclusion and Future Work}\label{sec:concl}
+
+\subsection{Conclusion}
+
+The project delivers a normalized (3NF) MySQL database for an outpatient clinic that meets every requirement of the assignment and goes beyond it in data integrity. Invoice totals, historical prices and payment statuses are computed by the database; the rules apply to every modification path; double booking, overpayment and invalid cancellations are prevented; concurrent operations are serialized by locking and by UNIQUE indexes; and access is limited by least-privilege roles. The reporting layer separates invoiced revenue, cash receipts, collection performance and patients served with explicit definitions, and the Python programs turn the views and the stored procedure into reproducible CSV files and charts.
+
+The course concepts demonstrated are: entity-relationship modelling, normalization up to 3NF with a justified controlled denormalization, DDL with constraints, DML with realistic data, views with joins and aggregation, stored functions and procedures, triggers (BEFORE and AFTER, OLD and NEW, SIGNAL), transactions and locking, DCL (roles and GRANT with column-level privileges) and database access from Python. The result was verified by 128 automated tests on MySQL 8.0.46 (93 SQL and 35 Python, all passing), repeated by the team on its own computer.
+
+\subsection{Limitations}
+
+\begin{itemize}
+  \item \textbf{Synthetic and small data} (18 patients, 36 appointments): the findings illustrate the analyses and are not conclusions about a real clinic; the performance with large volumes was not measured.
+  \item \textbf{Scope:} no refunds or credit notes (financial modifications that would reduce an invoice below the paid amount are rejected instead), no payment due dates, no cost data, no medical record beyond the diagnosis text, no user interface.
+  \item \textbf{Technical:} verified on MySQL 8.0.46 only; MySQL SIGNAL errors surface as error 1644; the doctor foreign key uses RESTRICT because MySQL forbids cascading actions on columns used by a stored generated column; the five concurrency experiments do not prove freedom from deadlocks for every possible application workload.
+  \item \textbf{Evidence:} the screenshots come from one run on the team's computer; the raw outputs of the first verification run are kept as text files.
+\end{itemize}
+
+\subsection{Future improvements}
+
+\begin{itemize}
+  \item Add invoice due dates, a refund or credit-note table and a cancellation reason for appointments.
+  \item Create the invoice automatically when an appointment becomes Completed.
+  \item Add service cost data to measure margins, and EXPLAIN-based index tuning with larger data volumes.
+  \item Create real user accounts per role and an audit log of financial changes.
+\end{itemize}
+

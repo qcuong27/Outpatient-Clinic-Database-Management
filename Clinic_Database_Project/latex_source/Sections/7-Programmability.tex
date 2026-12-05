@@ -1,0 +1,116 @@
+\section{Functions, Procedures, Triggers and Security}\label{sec:prog}
+
+\subsection{Stored functions and procedures}
+
+Three functions provide the single definition of the invoice rules and four procedures offer convenient entry points. Validation lives in the triggers, so a direct SQL statement is exactly as safe as a procedure call.
+
+\lstinputlisting[language=MySQL,basicstyle=\ttfamily\scriptsize,numbers=left,numberstyle=\tiny\color{gray},numbersep=5pt]{sql/03_functions_procedures.sql}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-4\tabcolsep)*220/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*280/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*500/1000\relax}@{}}
+\toprule
+\textbf{Routine} & \textbf{Parameters} & \textbf{Purpose and design notes} \\
+\midrule\endhead
+\texttt{fn\_\allowbreak{}invoice\_\allowbreak{}total} & \texttt{appointment\_\allowbreak{}id} & Sum of the line totals of a visit (locking read). \\
+\texttt{fn\_\allowbreak{}invoice\_\allowbreak{}paid} & \texttt{invoice\_\allowbreak{}id} & Sum of the payments of an invoice (locking read). \\
+\texttt{fn\_\allowbreak{}payment\_\allowbreak{}status} & total, paid & The single definition of Unpaid / Partially Paid / Paid. \\
+\texttt{sp\_\allowbreak{}refresh\_\allowbreak{}invoice} & IN \texttt{invoice\_\allowbreak{}id} & Locks the invoice row, recalculates \texttt{total\_\allowbreak{}amount} and \texttt{payment\_\allowbreak{}status}; called by the AFTER triggers. \\
+\texttt{sp\_\allowbreak{}create\_\allowbreak{}invoice} & IN \texttt{appointment\_\allowbreak{}id}, IN \texttt{issued\_\allowbreak{}by}, OUT \texttt{total\_\allowbreak{}amount} & Inserts the invoice and returns its total. No explicit transaction: a single INSERT with its trigger work is atomic, and the procedure can join the caller's transaction. \\
+\texttt{sp\_\allowbreak{}add\_\allowbreak{}payment} & IN invoice, amount, method, staff, remarks, date; OUT status & Records a payment (validated by the trigger) and returns the new invoice status. \\
+\texttt{sp\_\allowbreak{}monthly\_\allowbreak{}revenue\_\allowbreak{}report} & IN year, IN month & Validates the input and returns two result sets: one KPI row (zeros for months without data) and the daily activity. KPI definitions are in Section~\ref{sec:req}. \\
+\bottomrule
+\end{longtable}
+}
+
+\shot{13}{Functions and stored procedures in \texttt{clinic\_\allowbreak{}db}}{Routines list}
+
+\subsection{Triggers}
+
+Fifteen triggers apply the business rules to every modification path. The AFTER INSERT trigger on \texttt{payment} is the trigger required by the assignment: after every payment change the paid total is recalculated and the status becomes Paid, Partially Paid or Unpaid.
+
+\lstinputlisting[language=MySQL,basicstyle=\ttfamily\scriptsize,numbers=left,numberstyle=\tiny\color{gray},numbersep=5pt]{sql/04_triggers.sql}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-4\tabcolsep)*300/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*250/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*450/1000\relax}@{}}
+\toprule
+\textbf{Trigger} & \textbf{Event} & \textbf{Behaviour} \\
+\midrule\endhead
+\texttt{trg\_\allowbreak{}appointment\_\allowbreak{}bu\_\allowbreak{}billing\_\allowbreak{}rules} & BEFORE UPDATE \texttt{appointment} & An invoiced appointment must stay Completed and keep its patient (cannot be cancelled or reopened). \\
+\texttt{trg\_\allowbreak{}appsvc\_\allowbreak{}bi\_\allowbreak{}price} & BEFORE INSERT \texttt{appointment\_\allowbreak{}service} & Rejects services for cancelled visits; captures the \textbf{current catalogue price} into \texttt{unit\_\allowbreak{}price\_\allowbreak{}at\_\allowbreak{}visit} (a client-supplied price is ignored); locks the invoice row of the visit. \\
+\texttt{trg\_\allowbreak{}appsvc\_\allowbreak{}bu\_\allowbreak{}rules} & BEFORE UPDATE \texttt{appointment\_\allowbreak{}service} & Forbids moving a line to another appointment and editing the historical price; re-prices only when \texttt{service\_\allowbreak{}id} changes; rejects changes that push the invoice below the amount paid or to zero. \\
+\texttt{trg\_\allowbreak{}appsvc\_\allowbreak{}bd\_\allowbreak{}rules} & BEFORE DELETE \texttt{appointment\_\allowbreak{}service} & Rejects deletions that push the invoice below the amount paid, or delete its last service. \\
+\texttt{trg\_\allowbreak{}appsvc\_\allowbreak{}ai/\allowbreak{}au/\allowbreak{}ad\_\allowbreak{}refresh} & AFTER INSERT / UPDATE / DELETE \texttt{appointment\_\allowbreak{}service} & Call \texttt{sp\_\allowbreak{}refresh\_\allowbreak{}invoice}: total and status follow every change of the prescribed services. \\
+\texttt{trg\_\allowbreak{}invoice\_\allowbreak{}bi\_\allowbreak{}rules} & BEFORE INSERT \texttt{invoice} & Appointment must exist, be Completed and have billable services; \texttt{total\_\allowbreak{}amount} and \texttt{payment\_\allowbreak{}status} are always computed by the database (forged values are overwritten). \\
+\texttt{trg\_\allowbreak{}invoice\_\allowbreak{}bu\_\allowbreak{}guard} & BEFORE UPDATE \texttt{invoice} & The appointment cannot change; \texttt{total\_\allowbreak{}amount} and \texttt{payment\_\allowbreak{}status} must equal the computed values, so manual edits are rejected. \\
+\texttt{trg\_\allowbreak{}payment\_\allowbreak{}bi\_\allowbreak{}validate} & BEFORE INSERT \texttt{payment} & Locks the invoice; rejects an unknown invoice, a payment date before the issue date and an amount above the outstanding balance. \\
+\texttt{trg\_\allowbreak{}payment\_\allowbreak{}bu\_\allowbreak{}validate} & BEFORE UPDATE \texttt{payment} & Rejects moving a payment to another invoice; the payment being changed is \textbf{excluded} from the paid sum before the new amount is added. \\
+\texttt{trg\_\allowbreak{}payment\_\allowbreak{}bd\_\allowbreak{}lock} & BEFORE DELETE \texttt{payment} & Locks the invoice row to keep the locking order. \\
+\texttt{trg\_\allowbreak{}payment\_\allowbreak{}ai/\allowbreak{}au/\allowbreak{}ad\_\allowbreak{}status} & AFTER INSERT / UPDATE / DELETE \texttt{payment} & Recalculates the paid total and sets Paid / Partially Paid / Unpaid. \\
+\bottomrule
+\end{longtable}
+}
+
+Double booking is not a trigger: it is the UNIQUE index \texttt{uq\_\allowbreak{}doctor\_\allowbreak{}active\_\allowbreak{}slot} on the generated column of \texttt{appointment}. Following the lecture, a declarative constraint is preferred whenever it fully expresses the rule, and it is free of race conditions.
+
+\shot{14}{The 15 triggers (\texttt{information\_\allowbreak{}schema.\allowbreak{}TRIGGERS})}{Trigger list}
+
+\subsection{Transaction handling and concurrency}
+
+\begin{itemize}
+  \item \textbf{Statement atomicity.} In InnoDB an INSERT, UPDATE or DELETE together with all its trigger work is atomic: if a trigger raises SIGNAL, the whole statement is rolled back. Triggers and procedures contain \textbf{no} COMMIT, ROLLBACK or START TRANSACTION, so callers can wrap them in their own transactions (as the test suite does).
+  \item \textbf{Transactions for multi-step work.} An application that creates a visit, its services and its invoice together should use START TRANSACTION and COMMIT. The SIGNAL error of one statement does not by itself undo earlier statements of an open transaction; the application decides whether to ROLLBACK.
+  \item \textbf{Locking order}, identical in every trigger: appointment row, then invoice row (\texttt{SELECT .\allowbreak{}.\allowbreak{}.\allowbreak{} FOR UPDATE}), then child rows (payments, lines; FOR SHARE reads). Every payment, payment change, service change and invoice creation first locks the invoice (or the appointment) row, so concurrent operations on the same invoice are serialized and always read the latest committed data.
+  \item \textbf{Races covered by tests:} two simultaneous payments (C01), two bookings of one doctor slot (C02, UNIQUE index), two simultaneous invoice creations (C03, UNIQUE index), invoice creation against cancellation (C04) and a payment against the deletion of a service (C05). They were run with two real connections; a negative control with the lock removed made C01 fail (Section~\ref{sec:testing}).
+  \item \textbf{Not claimed.} There is no refund or credit-note process; deadlocks cannot be excluded for arbitrary application code, so applications should retry a transaction that fails with error 1213; the tests covered five specific races, not every interleaving.
+\end{itemize}
+
+\subsection{Enforcement of the business rules}
+
+Rules are enforced in the database for \textbf{every} modification path, not only in stored procedures; the procedures are convenient wrappers and contain no rule that a direct SQL statement could bypass.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-4\tabcolsep)*360/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*400/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*240/1000\relax}@{}}
+\toprule
+\textbf{Rule} & \textbf{Mechanism} & \textbf{Tests} \\
+\midrule\endhead
+Invoice references a valid appointment & Trigger \texttt{trg\_\allowbreak{}invoice\_\allowbreak{}bi\_\allowbreak{}rules} (message) and FK \texttt{fk\_\allowbreak{}invoice\_\allowbreak{}appointment} & T25b, T28g \\
+Invoice only for a Completed appointment & Trigger \texttt{trg\_\allowbreak{}invoice\_\allowbreak{}bi\_\allowbreak{}rules} & T03b, T04, T25a \\
+At most one invoice per appointment & UNIQUE \texttt{uq\_\allowbreak{}invoice\_\allowbreak{}appointment} (race-free) & T02, C03 \\
+Invoice contains billable services & Triggers \texttt{trg\_\allowbreak{}invoice\_\allowbreak{}bi\_\allowbreak{}rules}, \texttt{trg\_\allowbreak{}appsvc\_\allowbreak{}bu\_\allowbreak{}rules}, \texttt{trg\_\allowbreak{}appsvc\_\allowbreak{}bd\_\allowbreak{}rules} & T05, T16c \\
+Invoice total reflects the services & Computed by triggers; guard rejects manual values; \texttt{v\_\allowbreak{}integrity\_\allowbreak{}checks} & T01, T14 to T17, T25c-d, T29a-b \\
+Payment references a valid invoice; positive amount & Trigger \texttt{trg\_\allowbreak{}payment\_\allowbreak{}bi\_\allowbreak{}validate}; CHECK \texttt{chk\_\allowbreak{}payment\_\allowbreak{}amount} & T28e, T12a-b \\
+Payments never exceed the invoice (insert, update, several payments) & Triggers \texttt{trg\_\allowbreak{}payment\_\allowbreak{}bi\_\allowbreak{}validate} and \texttt{trg\_\allowbreak{}payment\_\allowbreak{}bu\_\allowbreak{}validate} with invoice lock & T10, T10b, T11, C01 \\
+A payment cannot be moved to another invoice & Trigger \texttt{trg\_\allowbreak{}payment\_\allowbreak{}bu\_\allowbreak{}validate} (operation rejected) & T13 \\
+Invoice cannot fall below the amount paid & Triggers \texttt{trg\_\allowbreak{}appsvc\_\allowbreak{}bu\_\allowbreak{}rules}, \texttt{trg\_\allowbreak{}appsvc\_\allowbreak{}bd\_\allowbreak{}rules} & T19a, C05 \\
+Invoiced appointment cannot be cancelled & Trigger \texttt{trg\_\allowbreak{}appointment\_\allowbreak{}bu\_\allowbreak{}billing\_\allowbreak{}rules} & T26, C04 \\
+Doctor scheduling conflicts & UNIQUE \texttt{uq\_\allowbreak{}doctor\_\allowbreak{}active\_\allowbreak{}slot} on a generated column & T20a-c, C02 \\
+Staff references valid & Foreign keys (SET NULL on delete) & T28c \\
+Derived values cannot be forged & Generated column, guard trigger, column privileges & T29a-d, S04b, S04d \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Roles and privileges}
+
+Roles follow the principle of least privilege (DCL, Session 06). The derived financial columns are protected twice: by the guard trigger for every account and by column-level privileges (no role has UPDATE on \texttt{total\_\allowbreak{}amount}, \texttt{payment\_\allowbreak{}status} or \texttt{total\_\allowbreak{}price}). Triggers run with the privileges of their DEFINER, so a doctor who inserts a prescription line still causes the invoice refresh without any privilege on \texttt{invoice}.
+
+\lstinputlisting[language=MySQL,basicstyle=\ttfamily\scriptsize,numbers=left,numberstyle=\tiny\color{gray},numbersep=5pt]{sql/06_security.sql}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-4\tabcolsep)*180/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*420/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*400/1000\relax}@{}}
+\toprule
+\textbf{Role} & \textbf{Permitted} & \textbf{Not permitted (verified by test)} \\
+\midrule\endhead
+\texttt{role\_\allowbreak{}receptionist} & Register patients; insert appointments; update date, time, status, \texttt{booked\_\allowbreak{}by} & Payments (S01b); diagnoses (S01c) \\
+\texttt{role\_\allowbreak{}doctor} & Read patients and services; update diagnosis and status; insert, update and delete prescription lines & Invoices (S02c); payments (S02d) \\
+\texttt{role\_\allowbreak{}billing} & Read invoices; EXECUTE \texttt{sp\_\allowbreak{}create\_\allowbreak{}invoice} & Direct INSERT into \texttt{invoice} (S03a); editing \texttt{total\_\allowbreak{}amount} (S03c) \\
+\texttt{role\_\allowbreak{}cashier} & Read invoices; INSERT payment; EXECUTE \texttt{sp\_\allowbreak{}add\_\allowbreak{}payment}; UPDATE \texttt{payment.\allowbreak{}remarks} & Changing payment amounts (S04b); \texttt{payment\_\allowbreak{}status} (S04d); creating invoices (S04e) \\
+\texttt{role\_\allowbreak{}manager} & SELECT on the views; EXECUTE \texttt{sp\_\allowbreak{}monthly\_\allowbreak{}revenue\_\allowbreak{}report} & Any data change (S05c); reading base tables (S05d) \\
+\bottomrule
+\end{longtable}
+}
+

@@ -1,0 +1,5 @@
+== A) real trigger (with FOR UPDATE lock) ==
+C01 PASS | ['error', 'ok'], errors=[1644], paid=162000.00 of 270000.00, status=Partially Paid
+
+== B) negative control (lock removed) ==
+C01 FAIL | ['ok', 'ok'], errors=[], paid=324000.00 of 270000.00, status=Paid

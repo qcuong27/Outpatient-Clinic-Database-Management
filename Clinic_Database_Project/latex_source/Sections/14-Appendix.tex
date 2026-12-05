@@ -1,0 +1,236 @@
+\appendix
+\section{Requirements Traceability Matrix}\label{app:trace}
+
+Verification status: \textbf{Verified} means executed on MySQL 8.0.46 (SQL tests, Python tests or program run) with evidence (screenshots and raw outputs) in this report and in the folder \texttt{evidence/\allowbreak{}}.
+
+{\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-10\tabcolsep)*200/1000\relax}p{\dimexpr(\linewidth-10\tabcolsep)*200/1000\relax}p{\dimexpr(\linewidth-10\tabcolsep)*150/1000\relax}p{\dimexpr(\linewidth-10\tabcolsep)*90/1000\relax}p{\dimexpr(\linewidth-10\tabcolsep)*240/1000\relax}p{\dimexpr(\linewidth-10\tabcolsep)*120/1000\relax}@{}}
+\toprule
+\textbf{Original requirement} & \textbf{Implementation} & \textbf{SQL / Python component} & \textbf{Section} & \textbf{Evidence} & \textbf{Status} \\
+\midrule\endhead
+Business context: restate the scenario & Scenario, scope, stakeholders, rules & -- & 1, 2 & Sections 1 and 2 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Part A: ERD with all entities and relationships & ERD of 8 tables, cardinalities, optionality & ERD figure & 3 & Figure 1 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Part A: proposed tables and table descriptions & Data dictionary of 8 tables & \texttt{01\_\allowbreak{}schema.\allowbreak{}sql} & 3, 4 & Figures 4 to 7 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Part A: normalization to 3NF with FDs, reasons, final PK/FK & UNF, 1NF, 2NF, 3NF, FD1 to FD10, proof & -- & 3 & Tables of the normalization section & \textcolor{green!45!black}{\textbf{Verified}} \\
+Part B: create database and tables; PK, FK, data types & 8 InnoDB tables, generated columns & \texttt{01\_\allowbreak{}schema.\allowbreak{}sql} & 4 & Figures 3 to 7 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Part B: NOT NULL, UNIQUE, DEFAULT, CHECK & Constraints on every table & \texttt{01\_\allowbreak{}schema.\allowbreak{}sql} & 3, 4 & T28, T30, T35, T36 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Part B: sample data minimums (15/5/30/20/40/25/40/5) & 18 / 6 / 36 / 22 / 67 / 25 / 43 / 6; varied statuses and payments & data part of \texttt{clinic\_\allowbreak{}db.\allowbreak{}sql} & 5 & Figure 8, reconciliation table & \textcolor{green!45!black}{\textbf{Verified}} \\
+Part B: .sql file with tables and data & \texttt{clinic\_\allowbreak{}db.\allowbreak{}sql} & \texttt{clinic\_\allowbreak{}db.\allowbreak{}sql} & 4 & Loaded on MySQL 8.0.46 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Part C: at least 3 views (joins, aggregation, aliases, filters) & 8 views & \texttt{05\_\allowbreak{}views.\allowbreak{}sql} & 7 & Figures 15 to 24; T21 to T24, P03 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Part C: \texttt{sp\_\allowbreak{}create\_\allowbreak{}invoice(appointment\_\allowbreak{}id)} returns the total & \texttt{sp\_\allowbreak{}create\_\allowbreak{}invoice} with OUT total & \texttt{03\_\allowbreak{}functions\_\allowbreak{}procedures.\allowbreak{}sql} & 6 & T01 to T05, S03b & \textcolor{green!45!black}{\textbf{Verified}} \\
+Part C: \texttt{sp\_\allowbreak{}monthly\_\allowbreak{}revenue\_\allowbreak{}report(year, month)} with a result set for Python & KPI row and daily set & \texttt{sp\_\allowbreak{}monthly\_\allowbreak{}revenue\_\allowbreak{}report}, \texttt{report\_\allowbreak{}month()} & 6, 8 & P01 to P03, Figures 23, 24, 28 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Part C: trigger after PAYMENT insert updates the payment status & \texttt{trg\_\allowbreak{}payment\_\allowbreak{}ai\_\allowbreak{}status} (plus update and delete) & \texttt{04\_\allowbreak{}triggers.\allowbreak{}sql} & 6 & T06 to T09, C01 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Part C: trigger after APPOINTMENT\_\allowbreak{}SERVICE insert recalculates the invoice total & \texttt{trg\_\allowbreak{}appsvc\_\allowbreak{}ai\_\allowbreak{}refresh} (plus update, delete and BEFORE rules) & \texttt{04\_\allowbreak{}triggers.\allowbreak{}sql} & 6 & T14 to T17 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Part C: SQL code and a short explanation of each component & Code and tables in Sections 6 and 7 & all SQL parts & 6, 7 & Report text & \textcolor{green!45!black}{\textbf{Verified}} \\
+Goal: accurate and consistent data & Constraints, triggers, reconciliation view & \texttt{v\_\allowbreak{}integrity\_\allowbreak{}checks} & 6 & T00a, T99, C06 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Goal: automatic invoice totals & Generated line totals and invoice triggers & triggers and routines & 6 & T01, T14 to T17 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Goal: payment status updated automatically & AFTER payment triggers & \texttt{trg\_\allowbreak{}payment\_\allowbreak{}a*\_\allowbreak{}status} & 6 & T06 to T09 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Goal: reports of monthly revenue, patients served and doctor workload & 3 reporting views, cohort view, procedure & views and \texttt{clinic\_\allowbreak{}report.\allowbreak{}py} & 7, 8 & Charts 1 to 3 and 7 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Goal: Python integration (querying, reporting, charts) & \texttt{clinic\_\allowbreak{}report.\allowbreak{}py}, \texttt{clinic\_\allowbreak{}config.\allowbreak{}py} & Python files & 8 & Figures 25 to 36 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Report: business problem, ERD, tables, constraints & Sections 1 to 4 & -- & 1 to 4 & -- & \textcolor{green!45!black}{\textbf{Verified}} \\
+Report: SQL code for tables, views, procedures, triggers & Listings in Sections 4, 6 and 7 (included from the submitted files) & SQL files & 4, 6, 7 & -- & \textcolor{green!45!black}{\textbf{Verified}} \\
+Report: screenshots of MySQL tables and query outputs & Workbench screenshots by the team & \texttt{evidence/\allowbreak{}screenshots} & 4 to 7, 9 & Figures 3 to 24 and 37 to 42 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Report: screenshots of Python execution and visualizations & Terminal screenshots by the team and generated charts & \texttt{evidence}, \texttt{report\_\allowbreak{}output} & 8, 9 & Figures 25 to 36, 43, 44 & \textcolor{green!45!black}{\textbf{Verified}} \\
+Source code: .sql and .py & \texttt{clinic\_\allowbreak{}db.\allowbreak{}sql}, \texttt{clinic\_\allowbreak{}report.\allowbreak{}py} (plus tests and configuration) & project folder & -- & -- & \textcolor{green!45!black}{\textbf{Verified}} \\
+Optional: chart images and CSV files & 7 charts and 11 CSV files & \texttt{report\_\allowbreak{}output/\allowbreak{}} & 8 & -- & \textcolor{green!45!black}{\textbf{Verified}} \\
+\bottomrule
+\end{longtable}
+}
+
+\section{Package File List and Execution Environments}\label{app:env}
+
+The deliverable is the archive \texttt{clinic\_\allowbreak{}project\_\allowbreak{}files.\allowbreak{}zip}; its content is:
+
+\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
+clinic_project_files.zip
+`-- Clinic_Database_Project/
+    |-- Clinic_Database_Project_Report.pdf   academic report (LaTeX version)
+    |-- Clinic_Database_Project_Report.docx  academic report (Word version)
+    |-- README.md  requirements.txt  .env.example  .gitignore
+    |-- clinic_db.sql             schema, sample data, routines, triggers, views, roles
+    |-- clinic_tests.sql          SQL test suite (93 tests)
+    |-- clinic_report.py          Python reporting (CSV files and charts)
+    |-- clinic_python_tests.py    Python tests (35 tests)
+    |-- clinic_config.py          shared configuration and connection helper
+    |-- report_output/charts/     7 charts          report_output/csv/   11 CSV files
+    |-- evidence/screenshots/     screenshots taken by the team
+    |-- evidence/test_results/    raw outputs of the verification run
+    |-- latex_source/             LaTeX source of this report (NEU template, figures)
+    `-- docs/                     ERD, change log, review, screenshot checklist
+\end{lstlisting}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-4\tabcolsep)*380/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*340/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*280/1000\relax}@{}}
+\toprule
+\textbf{Environment} & \textbf{Used for} & \textbf{Results} \\
+\midrule\endhead
+Verification environment: Linux, MySQL 8.0.46, Python 3.12.3 & Development, 93 SQL tests, 35 Python tests, negative control, error-handling checks, consistency audit & 93/93 and 35/35 PASS; raw outputs in \texttt{evidence/\allowbreak{}test\_\allowbreak{}results/\allowbreak{}} \\
+Team computer: Windows (PowerShell), MySQL Workbench, MySQL server 8.0.46, Python 3.13 & Screenshots of the figures; execution of \texttt{clinic\_\allowbreak{}db.\allowbreak{}sql}, \texttt{clinic\_\allowbreak{}tests.\allowbreak{}sql}, \texttt{clinic\_\allowbreak{}report.\allowbreak{}py} and \texttt{clinic\_\allowbreak{}python\_\allowbreak{}tests.\allowbreak{}py} & 93/93 SQL tests PASS; 35/35 Python tests PASS; 18 output files generated \\
+\bottomrule
+\end{longtable}
+}
+
+\section{SQL Test Cases (clinic\_\allowbreak{}tests.sql)}\label{app:sqltests}
+
+Complete results of the 93 test cases executed on MySQL 8.0.46 (93 PASS). The objective of each test is in the comments of \texttt{clinic\_\allowbreak{}tests.\allowbreak{}sql}; each row shows the expected and the actual outcome produced by the run.
+
+{\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-8\tabcolsep)*70/1000\relax}p{\dimexpr(\linewidth-8\tabcolsep)*200/1000\relax}p{\dimexpr(\linewidth-8\tabcolsep)*250/1000\relax}p{\dimexpr(\linewidth-8\tabcolsep)*380/1000\relax}p{\dimexpr(\linewidth-8\tabcolsep)*100/1000\relax}@{}}
+\toprule
+\textbf{ID} & \textbf{Test} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\
+\midrule\endhead
+T00a & Sample data is consistent before testing & 0 & 0 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T01a & Valid invoice creation & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T01b & Valid invoice: returned total & 270000.00 & 270000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T01c & Valid invoice: stored total and status & 270000.00/Unpaid & 270000.00/Unpaid & \textcolor{green!45!black}{\textbf{PASS}} \\
+T02 & Duplicate invoice creation & error 1062 containing "uq\_\allowbreak{}invoice\_\allowbreak{}appointment" & error 1062: Duplicate entry '28' for key 'invoice.uq\_\allowbreak{}invoice\_\allowbreak{}appointment' & \textcolor{green!45!black}{\textbf{PASS}} \\
+T06a & Partial payment & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T06b & Partial payment: status & Partially Paid & Partially Paid & \textcolor{green!45!black}{\textbf{PASS}} \\
+T10 & INSERT overpayment & error 1644 containing "exceeds the outstanding balance" & error 1644: Payment exceeds the outstanding balance of the invoice & \textcolor{green!45!black}{\textbf{PASS}} \\
+T12a & Zero payment & error 3819 containing "chk\_\allowbreak{}payment\_\allowbreak{}amount" & error 3819: Check constraint 'chk\_\allowbreak{}payment\_\allowbreak{}amount' is violated. & \textcolor{green!45!black}{\textbf{PASS}} \\
+T12b & Negative payment & error 3819 containing "chk\_\allowbreak{}payment\_\allowbreak{}amount" & error 3819: Check constraint 'chk\_\allowbreak{}payment\_\allowbreak{}amount' is violated. & \textcolor{green!45!black}{\textbf{PASS}} \\
+T32 & Payment dated before invoice & error 1644 containing "earlier than the invoice issue date" & error 1644: The payment date cannot be earlier than the invoice issue date & \textcolor{green!45!black}{\textbf{PASS}} \\
+T31 & Invalid payment method & error 3819 containing "chk\_\allowbreak{}payment\_\allowbreak{}method" & error 3819: Check constraint 'chk\_\allowbreak{}payment\_\allowbreak{}method' is violated. & \textcolor{green!45!black}{\textbf{PASS}} \\
+T13 & Payment transferred between invoices & error 1644 containing "cannot be moved to another invoice" & error 1644: A payment cannot be moved to another invoice; delete it and record it again & \textcolor{green!45!black}{\textbf{PASS}} \\
+T07a & Full payment & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T07b & Full payment: status & Paid & Paid & \textcolor{green!45!black}{\textbf{PASS}} \\
+T10b & Payment on a settled invoice & error 1644 containing "exceeds the outstanding balance" & error 1644: Payment exceeds the outstanding balance of the invoice & \textcolor{green!45!black}{\textbf{PASS}} \\
+T11 & UPDATE overpayment & error 1644 containing "would exceed the invoice total" & error 1644: The modified payment would exceed the invoice total & \textcolor{green!45!black}{\textbf{PASS}} \\
+T09a & Payment amount modification & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T09b & Payment modification: status & Partially Paid & Partially Paid & \textcolor{green!45!black}{\textbf{PASS}} \\
+T09c & Payment amount restored & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T09d & Payment modification: status & Paid & Paid & \textcolor{green!45!black}{\textbf{PASS}} \\
+T19a & Reduction below paid amount (delete) & error 1644 containing "below the amount already paid" & error 1644: Deletion rejected: the invoice total would fall below the amount already paid & \textcolor{green!45!black}{\textbf{PASS}} \\
+T29a & Manual payment\_\allowbreak{}status edit & error 1644 containing "payment\_\allowbreak{}status is derived" & error 1644: payment\_\allowbreak{}status is derived from the payments and cannot be edited & \textcolor{green!45!black}{\textbf{PASS}} \\
+T29b & Manual total\_\allowbreak{}amount edit & error 1644 containing "total\_\allowbreak{}amount is derived" & error 1644: total\_\allowbreak{}amount is derived from the prescribed services and cannot be edited & \textcolor{green!45!black}{\textbf{PASS}} \\
+T26 & Cancel an invoiced appointment & error 1644 containing "invoiced appointment cannot be cancelled" & error 1644: An invoiced appointment cannot be cancelled or reopened & \textcolor{green!45!black}{\textbf{PASS}} \\
+T34 & Move a service to another appointment & error 1644 containing "cannot be moved to another appointment" & error 1644: A prescribed service cannot be moved to another appointment & \textcolor{green!45!black}{\textbf{PASS}} \\
+T14a & Service quantity modification & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T14b & Quantity modification: invoice total & 420000.00 & 420000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T14c & Quantity modification: status & Partially Paid & Partially Paid & \textcolor{green!45!black}{\textbf{PASS}} \\
+T15a & Service insertion & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T15b & Service insertion: historical price captured & 300000.00 & 300000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T15c & Service insertion: invoice total & 1020000.00 & 1020000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T29c & Direct total\_\allowbreak{}price edit & error 3105 containing "generated column" & error 3105: The value specified for generated column 'total\_\allowbreak{}price' in table 'appointment\_\allowbreak{}service' is not allowed. & \textcolor{green!45!black}{\textbf{PASS}} \\
+T29d & Historical price edit & error 1644 containing "historical unit price cannot be modified" & error 1644: The historical unit price cannot be modified & \textcolor{green!45!black}{\textbf{PASS}} \\
+T17a & Service ID modification & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T17b & Service ID modification: pricing & 200000.00 & 200000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T17c & Service ID modification: invoice total & 820000.00 & 820000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T16a & Service deletion & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T16b & Service deletion: invoice total & 420000.00 & 420000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T08a & Payment deletion (last payment) & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T08b & Payment deletion: status & Partially Paid & Partially Paid & \textcolor{green!45!black}{\textbf{PASS}} \\
+T08c & Payment deletion (all payments) & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T08d & Payment deletion: status & Unpaid & Unpaid & \textcolor{green!45!black}{\textbf{PASS}} \\
+T08e & Reconciliation after invoice lifecycle & 0 & 0 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T03a & Prescribe a service on a scheduled visit & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T03b & Invoice for a Scheduled appointment & error 1644 containing "Only completed appointments can be invoiced" & error 1644: Only completed appointments can be invoiced & \textcolor{green!45!black}{\textbf{PASS}} \\
+T04 & Invoice for a Cancelled appointment & error 1644 containing "Only completed appointments can be invoiced" & error 1644: Only completed appointments can be invoiced & \textcolor{green!45!black}{\textbf{PASS}} \\
+T33 & Prescribe on a cancelled visit & error 1644 containing "cancelled appointment" & error 1644: Services cannot be prescribed for a cancelled appointment & \textcolor{green!45!black}{\textbf{PASS}} \\
+T25a & Direct invoice on a Scheduled visit & error 1644 containing "Only completed appointments" & error 1644: Only completed appointments can be invoiced & \textcolor{green!45!black}{\textbf{PASS}} \\
+T25b & Invoice for a non-existing appointment & error 1644 containing "existing appointment" & error 1644: An invoice must reference an existing appointment & \textcolor{green!45!black}{\textbf{PASS}} \\
+T05 & Invoice without valid services & error 1644 containing "at least one billable service" & error 1644: An invoice must contain at least one billable service & \textcolor{green!45!black}{\textbf{PASS}} \\
+T25c & Direct invoice with forged derived values & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T25d & Forged values are overwritten & 150000.00/Unpaid & 150000.00/Unpaid & \textcolor{green!45!black}{\textbf{PASS}} \\
+T16c & Delete the last service of an invoice & error 1644 containing "at least one billable service" & error 1644: An invoice must keep at least one billable service & \textcolor{green!45!black}{\textbf{PASS}} \\
+T18a & Catalogue price change & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T18b & Historical charges unchanged & 9/2250000.00 & 9/2250000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T18c & Historical invoices unchanged & 12130000.00 & 12130000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T18d & New prescriptions use the new price & 320000.00 & 320000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T18e & Reconciliation after price change & 0 & 0 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T20a & Duplicate doctor appointment & error 1062 containing "uq\_\allowbreak{}doctor\_\allowbreak{}active\_\allowbreak{}slot" & error 1062: Duplicate entry '4-2026-11-30-13:30:00' for key 'appointment.uq\_\allowbreak{}doctor\_\allowbreak{}active\_\allowbreak{}slot' & \textcolor{green!45!black}{\textbf{PASS}} \\
+T20b & Re-use a cancelled slot & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T20c & Un-cancelling into a taken slot & error 1062 containing "uq\_\allowbreak{}doctor\_\allowbreak{}active\_\allowbreak{}slot" & error 1062: Duplicate entry '1-2026-08-12-13:30:00' for key 'appointment.uq\_\allowbreak{}doctor\_\allowbreak{}active\_\allowbreak{}slot' & \textcolor{green!45!black}{\textbf{PASS}} \\
+T21a & Cross-month: September cash flow & 1/1000000.00/1/400000.00 & 1/1000000.00/1/400000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T21b & Cross-month: October cash flow & 0/0.00/1/600000.00 & 0/0.00/1/600000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T21c & Cross-month: September invoice cohort & 1000000.00/0.00/100.00 & 1000000.00/0.00/100.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T21d & Cross-month: no duplication & 1000000.00 & 1000000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T21e & Cross-month: invoice status & Paid & Paid & \textcolor{green!45!black}{\textbf{PASS}} \\
+T22a & Patients served: visits vs unique patients & 3/2 & 3/2 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T22b & Patients served: no invoices in that month & 0 & 0 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T23 & Doctor without appointments & 0/0/0/0/0/0.00 & 0/0/0/0/0/0.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T24a & Scheduled service usage excluded & 0/0/0.00 & 0/0/0.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T24b & Cancelled service usage excluded & 0/0/0.00 & 0/0/0.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T24c & Completed service usage counted & 1/2/20000.00 & 1/2/20000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T24d & Never-used services stay visible & 24 & 24 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T24e & Usage revenue reconciles & 14270000.00 & 14270000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T27 & Month without data & 0/0/0 & 0/0/0 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T97 & Reconciliation at the end of the scenarios & 0 & 0 & \textcolor{green!45!black}{\textbf{PASS}} \\
+T28a & FK: appointment $\rightarrow$ patient & error 1452 containing "fk\_\allowbreak{}appointment\_\allowbreak{}patient" & error 1452: Cannot add or update a child row: a foreign key constraint fails (\texttt{clinic\_\allowbreak{}db}.\texttt{appointment}, CONSTRAINT \texttt{fk\_\allowbreak{}appointment\_\allowbreak{}patient} FOREIGN KEY (`patient & \textcolor{green!45!black}{\textbf{PASS}} \\
+T28b & FK: appointment $\rightarrow$ doctor & error 1452 containing "fk\_\allowbreak{}appointment\_\allowbreak{}doctor" & error 1452: Cannot add or update a child row: a foreign key constraint fails (\texttt{clinic\_\allowbreak{}db}.\texttt{appointment}, CONSTRAINT \texttt{fk\_\allowbreak{}appointment\_\allowbreak{}doctor} FOREIGN KEY (`doctor\_\allowbreak{}i & \textcolor{green!45!black}{\textbf{PASS}} \\
+T28c & FK: appointment $\rightarrow$ staff & error 1452 containing "fk\_\allowbreak{}appointment\_\allowbreak{}staff" & error 1452: Cannot add or update a child row: a foreign key constraint fails (\texttt{clinic\_\allowbreak{}db}.\texttt{appointment}, CONSTRAINT \texttt{fk\_\allowbreak{}appointment\_\allowbreak{}staff} FOREIGN KEY (`booked\_\allowbreak{}by & \textcolor{green!45!black}{\textbf{PASS}} \\
+T28d & FK: appointment\_\allowbreak{}service $\rightarrow$ service & error 1452 containing "fk\_\allowbreak{}appsvc\_\allowbreak{}service" & error 1452: Cannot add or update a child row: a foreign key constraint fails (\texttt{clinic\_\allowbreak{}db}.\texttt{appointment\_\allowbreak{}service}, CONSTRAINT \texttt{fk\_\allowbreak{}appsvc\_\allowbreak{}service} FOREIGN KEY (`serv & \textcolor{green!45!black}{\textbf{PASS}} \\
+T28e & FK: payment $\rightarrow$ invoice & error 1644 containing "existing invoice" & error 1644: A payment must reference an existing invoice & \textcolor{green!45!black}{\textbf{PASS}} \\
+T28f & FK: delete a doctor with appointments & error 1451 containing "fk\_\allowbreak{}appointment\_\allowbreak{}doctor" & error 1451: Cannot delete or update a parent row: a foreign key constraint fails (\texttt{clinic\_\allowbreak{}db}.\texttt{appointment}, CONSTRAINT \texttt{fk\_\allowbreak{}appointment\_\allowbreak{}doctor} FOREIGN KEY (`doct & \textcolor{green!45!black}{\textbf{PASS}} \\
+T28g & FK: delete an appointment with an invoice & error 1451 containing "fk\_\allowbreak{}invoice\_\allowbreak{}appointment" & error 1451: Cannot delete or update a parent row: a foreign key constraint fails (\texttt{clinic\_\allowbreak{}db}.\texttt{invoice}, CONSTRAINT \texttt{fk\_\allowbreak{}invoice\_\allowbreak{}appointment} FOREIGN KEY (`appoint & \textcolor{green!45!black}{\textbf{PASS}} \\
+T30a & Quantity 0 & error 3819 containing "chk\_\allowbreak{}appsvc\_\allowbreak{}quantity" & error 3819: Check constraint 'chk\_\allowbreak{}appsvc\_\allowbreak{}quantity' is violated. & \textcolor{green!45!black}{\textbf{PASS}} \\
+T30b & Negative catalogue price & error 3819 containing "chk\_\allowbreak{}service\_\allowbreak{}price" & error 3819: Check constraint 'chk\_\allowbreak{}service\_\allowbreak{}price' is violated. & \textcolor{green!45!black}{\textbf{PASS}} \\
+T30c & Completed visit without diagnosis & error 3819 containing "chk\_\allowbreak{}appointment\_\allowbreak{}diagnosis" & error 3819: Check constraint 'chk\_\allowbreak{}appointment\_\allowbreak{}diagnosis' is violated. & \textcolor{green!45!black}{\textbf{PASS}} \\
+T30d & Invalid visit status & error 3819 containing "chk\_\allowbreak{}appointment\_\allowbreak{}status" & error 3819: Check constraint 'chk\_\allowbreak{}appointment\_\allowbreak{}status' is violated. & \textcolor{green!45!black}{\textbf{PASS}} \\
+T35 & Duplicate patient phone & error 1062 containing "uq\_\allowbreak{}patient\_\allowbreak{}phone" & error 1062: Duplicate entry '0930001111' for key 'patient.uq\_\allowbreak{}patient\_\allowbreak{}phone' & \textcolor{green!45!black}{\textbf{PASS}} \\
+T36a & Optional e-mail (first NULL) & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T36b & Optional e-mail (second NULL) & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+T98 & Sample data left untouched & 0efeecd64add3779\allowbreak{}1671667bdee2419d & 0efeecd64add3779\allowbreak{}1671667bdee2419d & \textcolor{green!45!black}{\textbf{PASS}} \\
+T99 & Final reconciliation & 0 & 0 & \textcolor{green!45!black}{\textbf{PASS}} \\
+\bottomrule
+\end{longtable}
+}
+
+\section{Python Test Cases (clinic\_\allowbreak{}python\_\allowbreak{}tests.py)}\label{app:pytests}
+
+Complete results of the 35 Python tests (35 PASS): procedure results, concurrency and privileges.
+
+{\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-8\tabcolsep)*70/1000\relax}p{\dimexpr(\linewidth-8\tabcolsep)*200/1000\relax}p{\dimexpr(\linewidth-8\tabcolsep)*250/1000\relax}p{\dimexpr(\linewidth-8\tabcolsep)*380/1000\relax}p{\dimexpr(\linewidth-8\tabcolsep)*100/1000\relax}@{}}
+\toprule
+\textbf{ID} & \textbf{Test} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\
+\midrule\endhead
+P01a & Report Sept 2025: invoiced / received & 1000000 / 400000 & 1000000.00 / 400000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+P01b & Report Sept 2025: cohort at month end & paid 400000, outstanding 600000, rate 40.00 & 400000.00, 600000.00, 40.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+P01c & Report Sept 2025: cohort to date & 1000000 & 1000000.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+P01d & Report Sept 2025: daily set & 2 days (issue 20th, payment 25th) & [('2025-09-20', Decimal('1000000.00'), Decimal('0.00')), ('2025-09-25', Decimal('0.00'), Decimal('400000.00')) & \textcolor{green!45!black}{\textbf{PASS}} \\
+P01e & Report Oct 2025: payments only & invoiced 0, received 600000, cohort rate NULL & 0.00, 600000.00, None & \textcolor{green!45!black}{\textbf{PASS}} \\
+P02a & Report for a month without data & one KPI row of zeros, NULL rate, no daily rows & 1 row, daily rows=0 & \textcolor{green!45!black}{\textbf{PASS}} \\
+P02b & Report with invalid input (month 13) & error 1644 & error 1644: Month must be between 1 and 12 & \textcolor{green!45!black}{\textbf{PASS}} \\
+P02c & Report with invalid input (month 0) & error 1644 & error 1644: Month must be between 1 and 12 & \textcolor{green!45!black}{\textbf{PASS}} \\
+P02d & Report with invalid input (year 1999) & error 1644 & error 1644: Year must be between 2000 and 2100 & \textcolor{green!45!black}{\textbf{PASS}} \\
+P03 & Views and stored procedure agree & 0 mismatching months out of 8 & 0 mismatches [] & \textcolor{green!45!black}{\textbf{PASS}} \\
+C01 & Concurrent overpayment race (2 x 60\% of an invoice) & one commit, one rejection (1644), paid $\leq$ total & ['error', 'ok'], errors=[1644], paid=162000.00 of 270000.00, status=Partially Paid & \textcolor{green!45!black}{\textbf{PASS}} \\
+C02 & Concurrent double booking of one doctor slot & one booking, one rejection (1062), 1 row stored & ['error', 'ok'], rows=1 & \textcolor{green!45!black}{\textbf{PASS}} \\
+C03 & Concurrent invoice creation for one appointment & one invoice, one rejection (1062) & ['error', 'ok'], invoices=1 & \textcolor{green!45!black}{\textbf{PASS}} \\
+C04 & Invoice creation racing with cancellation & never 'Cancelled + invoice': cancel rejected (1644), status Completed, & A=ok, B=error/1644, status=Completed, invoices=1 & \textcolor{green!45!black}{\textbf{PASS}} \\
+C05 & Payment racing with service deletion & paid never exceeds the invoice total; service deletion rejected & A=ok, B=error, total=280000.00, paid=279999.00 & \textcolor{green!45!black}{\textbf{PASS}} \\
+C06 & Reconciliation after all concurrency tests & 0 violations & 0 & \textcolor{green!45!black}{\textbf{PASS}} \\
+S01a & Receptionist registers a patient & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+S01b & Receptionist cannot record payments & error in [1044, 1142, 1143, 1370] & error 1142: INSERT command denied to user 'pytest\_\allowbreak{}receptionist'@'localhost' for table 'payment' & \textcolor{green!45!black}{\textbf{PASS}} \\
+S01c & Receptionist cannot write diagnoses & error in [1044, 1142, 1143, 1370] & error 1143: UPDATE command denied to user 'pytest\_\allowbreak{}receptionist'@'localhost' for column 'diagnosis' in & \textcolor{green!45!black}{\textbf{PASS}} \\
+S02a & Doctor prescribes a service (trigger runs with definer rights) & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+S02b & Doctor writes a diagnosis & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+S02c & Doctor cannot touch invoices & error in [1044, 1142, 1143, 1370] & error 1142: UPDATE command denied to user 'pytest\_\allowbreak{}doctor'@'localhost' for table 'invoice' & \textcolor{green!45!black}{\textbf{PASS}} \\
+S02d & Doctor cannot read payments & error in [1044, 1142, 1143, 1370] & error 1142: SELECT command denied to user 'pytest\_\allowbreak{}doctor'@'localhost' for table 'payment' & \textcolor{green!45!black}{\textbf{PASS}} \\
+S03a & Billing cannot INSERT into invoice directly & error in [1044, 1142, 1143, 1370] & error 1142: INSERT command denied to user 'pytest\_\allowbreak{}billing'@'localhost' for table 'invoice' & \textcolor{green!45!black}{\textbf{PASS}} \\
+S03b & Billing creates an invoice through sp\_\allowbreak{}create\_\allowbreak{}invoice & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+S03c & Billing cannot edit total\_\allowbreak{}amount & error in [1044, 1142, 1143, 1370] & error 1142: UPDATE command denied to user 'pytest\_\allowbreak{}billing'@'localhost' for table 'invoice' & \textcolor{green!45!black}{\textbf{PASS}} \\
+S04a & Cashier records a payment through sp\_\allowbreak{}add\_\allowbreak{}payment & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+S04b & Cashier cannot edit payment amounts & error in [1044, 1142, 1143, 1370] & error 1143: UPDATE command denied to user 'pytest\_\allowbreak{}cashier'@'localhost' for column 'amount' in table 'p & \textcolor{green!45!black}{\textbf{PASS}} \\
+S04c & Cashier may correct remarks & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+S04d & Cashier cannot edit payment\_\allowbreak{}status & error in [1044, 1142, 1143, 1370] & error 1142: UPDATE command denied to user 'pytest\_\allowbreak{}cashier'@'localhost' for table 'invoice' & \textcolor{green!45!black}{\textbf{PASS}} \\
+S04e & Cashier cannot create invoices & error in [1044, 1142, 1143, 1370] & error 1370: execute command denied to user 'pytest\_\allowbreak{}cashier'@'localhost' for routine 'clinic\_\allowbreak{}db\_\allowbreak{}pytest. & \textcolor{green!45!black}{\textbf{PASS}} \\
+S05a & Manager reads a reporting view & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+S05b & Manager runs the monthly report & statement succeeds & statement succeeded & \textcolor{green!45!black}{\textbf{PASS}} \\
+S05c & Manager cannot modify data & error in [1044, 1142, 1143, 1370] & error 1142: DELETE command denied to user 'pytest\_\allowbreak{}manager'@'localhost' for table 'patient' & \textcolor{green!45!black}{\textbf{PASS}} \\
+S05d & Manager cannot read base tables & error in [1044, 1142, 1143, 1370] & error 1142: SELECT command denied to user 'pytest\_\allowbreak{}manager'@'localhost' for table 'payment' & \textcolor{green!45!black}{\textbf{PASS}} \\
+\bottomrule
+\end{longtable}
+}
+
+\section{Sample-Data Script (part 2 of clinic\_\allowbreak{}db.sql)}\label{app:data}
+
+The complete INSERT script of the sample data. \texttt{unit\_\allowbreak{}price\_\allowbreak{}at\_\allowbreak{}visit} holds the price charged at each visit; \texttt{total\_\allowbreak{}price} is generated and therefore not inserted.
+
+\lstinputlisting[language=MySQL,basicstyle=\ttfamily\tiny,numbers=left,numberstyle=\tiny\color{gray},numbersep=5pt]{sql/02_data.sql}
+

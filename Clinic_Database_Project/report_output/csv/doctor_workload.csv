@@ -1,0 +1,7 @@
+doctor_id,doctor_name,specialization,total_appointments,completed_appointments,scheduled_appointments,cancelled_appointments,distinct_patients_served,invoiced_amount
+4,Dr. Pham Thi Ngoc,Dermatology,10,9,1,0,6,3570000.0
+1,Dr. Nguyen Van Minh,General Medicine,6,3,2,1,3,430000.0
+2,Dr. Tran Thi Hoa,Cardiology,6,3,2,1,2,1570000.0
+5,Dr. Vu Duc Thang,Ear Nose Throat (ENT),6,5,0,1,5,2530000.0
+6,Dr. Bui Thi Thanh,Obstetrics and Gynecology,6,6,0,0,4,3250000.0
+3,Dr. Le Quang Huy,Pediatrics,2,2,0,0,1,780000.0

@@ -1,0 +1,64 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{Background and problem statement}
+
+An outpatient clinic offers consultation, diagnosis and treatment to people who visit during the day and go home afterwards; nobody is admitted to a ward. Every day the clinic has to answer a chain of practical questions: who is coming, and to which doctor? What did the doctor find and which services (examination, laboratory test, imaging, medication) did the doctor prescribe? How much does the patient owe for the visit and how much has already been paid? How busy is each doctor, and how much did the clinic invoice and collect this month?
+
+When this information is scattered over paper forms and spreadsheets, patient and doctor data are duplicated, invoice totals are wrong and the payment status is unclear. This project designs and implements a \textbf{relational database} that keeps patient, doctor, appointment, treatment, billing and payment data accurate and consistent, automates the repetitive calculations (invoice totals and payment status) inside the database, and exposes the data to \textbf{Python} programs that produce reports and charts.
+
+\subsection{Objectives and scope}
+
+The project follows the six goals of the assignment brief:
+
+\begin{itemize}
+  \item maintain accurate and consistent data about patients, doctors and billing;
+  \item track appointments, diagnoses and the services performed in each visit;
+  \item calculate invoice totals automatically from the prescribed services;
+  \item track payments and update the invoice payment status automatically;
+  \item produce reports and visualizations of monthly revenue, patients served and doctor workload;
+  \item integrate the database with Python for querying, reporting and chart generation.
+\end{itemize}
+
+\textbf{In scope:} master data (patients, doctors, staff, services), scheduling, diagnoses and prescribed services, invoicing, payments, reporting views, stored routines, triggers, roles, Python reporting and tests. \textbf{Out of scope:} refunds and credit notes, payment due dates, cost and profit data, medical records beyond a diagnosis text, a graphical user interface. These limits keep the work focused on the database concepts of the course.
+
+\subsection{Deliverables}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-2\tabcolsep)*500/1000\relax}p{\dimexpr(\linewidth-2\tabcolsep)*500/1000\relax}@{}}
+\toprule
+\textbf{Deliverable} & \textbf{Content} \\
+\midrule\endhead
+\texttt{clinic\_\allowbreak{}db.\allowbreak{}sql} & Complete database: schema, sample data, functions, procedures, triggers, views and roles (one script, six parts in the right order) \\
+\texttt{clinic\_\allowbreak{}tests.\allowbreak{}sql} & SQL test suite: 93 tests, expected failures trapped by handlers, every scenario rolled back \\
+\texttt{clinic\_\allowbreak{}report.\allowbreak{}py}, \texttt{clinic\_\allowbreak{}config.\allowbreak{}py} & Python reporting: views and stored procedure to tables, 11 CSV files and 7 charts \\
+\texttt{clinic\_\allowbreak{}python\_\allowbreak{}tests.\allowbreak{}py} & 35 Python tests: stored-procedure results, concurrency (two real connections) and privileges \\
+\texttt{report\_\allowbreak{}output/\allowbreak{}}, \texttt{evidence/\allowbreak{}} & Charts, CSV files, screenshots and raw outputs of the verification runs \\
+\texttt{README.\allowbreak{}md}, \texttt{requirements.\allowbreak{}txt}, \texttt{.\allowbreak{}env.\allowbreak{}example} & Setup, execution and troubleshooting guide, dependency versions, configuration template without credentials \\
+\bottomrule
+\end{longtable}
+}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-2\tabcolsep)*280/1000\relax}p{\dimexpr(\linewidth-2\tabcolsep)*720/1000\relax}@{}}
+\toprule
+\textbf{Tool} & \textbf{Version / use} \\
+\midrule\endhead
+MySQL & 8.0.46, InnoDB, utf8mb4, default strict \texttt{sql\_\allowbreak{}mode} including \texttt{ONLY\_\allowbreak{}FULL\_\allowbreak{}GROUP\_\allowbreak{}BY}; MySQL Workbench for queries and screenshots \\
+Python & 3.12 (verification run) and 3.13 (team computer); PyMySQL, pandas, matplotlib, python-dotenv, cryptography \\
+Documentation & \LaTeX{} with the NEU template (\texttt{neu.\allowbreak{}sty}); Graphviz for the diagrams \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Summary of results}
+
+The complete project was executed on a real \textbf{MySQL 8.0.46} server. The SQL test suite ran 93 test cases (93 PASS, 0 FAIL) inside rolled-back transactions and left the sample data unchanged; the Python test runner ran 35 further tests (35 PASS) with 10 stored-procedure checks, 6 concurrency checks and 19 privilege checks. A negative control confirmed that the concurrency test fails when the locking is removed. The team repeated the suites on its own computer with identical results; the screenshots in this report come from that run.
+
+On the synthetic sample data the clinic issued 25 invoices worth 12,130,000 VND and received 8,760,000 VND in 43 payments, leaving 3,370,000 VND (27.8\% of the invoiced amount) open on 11 invoices. A further 3 completed visits worth 1,120,000 VND have not been invoiced yet (Section~\ref{sec:findings}).
+
+\subsection{Structure of the report}
+
+Section~\ref{sec:req} states the requirements, business rules and KPI definitions. Section~\ref{sec:design} presents the ERD, the data dictionary and the normalization to 3NF. Sections~\ref{sec:schema} to~\ref{sec:views} document the MySQL implementation: tables, sample data, routines, triggers, security and views. Section~\ref{sec:python} describes the Python integration, Section~\ref{sec:testing} the testing and validation, Section~\ref{sec:findings} the business findings, and Section~\ref{sec:concl} the conclusion and limitations. The appendices contain the requirements traceability matrix, all test cases and the complete sample-data script.
+

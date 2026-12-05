@@ -1,0 +1,132 @@
+Connected to database 'clinic_db' on MySQL 8.0.46-0ubuntu0.24.04.5
+No month given: using the month of the latest payment (2026-10)
+
+=== 1. Monthly cash flow - invoiced (by issue date) vs cash received (by payment date) ===
+ year  month  invoice_count  total_invoice_amount  payment_count  total_paid
+ 2026      6              4             1770000.0              8   1770000.0
+ 2026      7              4             2130000.0              8   2130000.0
+ 2026      8              5             2390000.0              8   1810000.0
+ 2026      9              5             2500000.0             13   2310000.0
+ 2026     10              5             2190000.0              6    740000.0
+ 2026     11              2             1150000.0              0         0.0
+
+=== 1b. Invoice cohorts - collection performance of the invoices issued in each month ===
+ year  month  invoice_count  total_invoice_amount  collected_to_date  outstanding_to_date  collection_rate_pct
+ 2026      6              4             1770000.0          1770000.0                  0.0               100.00
+ 2026      7              4             2130000.0          2130000.0                  0.0               100.00
+ 2026      8              5             2390000.0          2390000.0                  0.0               100.00
+ 2026      9              5             2500000.0          1730000.0             770000.0                69.20
+ 2026     10              5             2190000.0           740000.0            1450000.0                33.79
+ 2026     11              2             1150000.0                0.0            1150000.0                 0.00
+
+=== 2. Patients served per month (completed appointments by appointment date) ===
+ year  month  completed_visits  unique_patients_served
+ 2026      6                 4                       3
+ 2026      7                 4                       3
+ 2026      8                 5                       5
+ 2026      9                 5                       5
+ 2026     10                 5                       5
+ 2026     11                 5                       5
+
+=== 3. Doctor workload ===
+ doctor_id         doctor_name            specialization  total_appointments  completed_appointments  scheduled_appointments  cancelled_appointments  distinct_patients_served  invoiced_amount
+         4   Dr. Pham Thi Ngoc               Dermatology                  10                       9                       1                       0                         6        3570000.0
+         1 Dr. Nguyen Van Minh          General Medicine                   6                       3                       2                       1                         3         430000.0
+         2    Dr. Tran Thi Hoa                Cardiology                   6                       3                       2                       1                         2        1570000.0
+         5    Dr. Vu Duc Thang     Ear Nose Throat (ENT)                   6                       5                       0                       1                         5        2530000.0
+         6   Dr. Bui Thi Thanh Obstetrics and Gynecology                   6                       6                       0                       0                         4        3250000.0
+         3    Dr. Le Quang Huy                Pediatrics                   2                       2                       0                       0                         1         780000.0
+
+=== 4. Invoices by payment status ===
+payment_status  invoices  invoiced_amount  balance_due
+          Paid        14        6940000.0          0.0
+Partially Paid         7        3310000.0    1490000.0
+        Unpaid         4        1880000.0    1880000.0
+
+=== 5. Payments by method ===
+payment_method  payments  amount_received  share_pct
+          card        16        3510000.0      40.07
+      transfer        13        2660000.0      30.37
+          cash        14        2590000.0      29.57
+
+=== 6. Services of completed visits - top 10 by charged revenue ===
+ service_id             service_name  current_unit_price  times_prescribed  total_quantity  charged_revenue
+          4 Dermatology Consultation            270000.0                 9               9        2250000.0
+          6  Gynecology Consultation            280000.0                 6               6        1680000.0
+          5         ENT Consultation            220000.0                 5               5        1100000.0
+          2  Cardiology Consultation            300000.0                 3               3         900000.0
+         17        Allergy Skin Test            400000.0                 2               2         800000.0
+         18        Antibiotic Course            190000.0                 4               4         720000.0
+         16            ENT Endoscopy            350000.0                 2               2         700000.0
+         22       Vitamin Supplement            110000.0                 5               6         660000.0
+         21       Topical Skin Cream            130000.0                 4               5         650000.0
+         20 Antihistamine Medication             90000.0                 6               7         630000.0
+Services never used in a completed visit: 2
+
+=== 7. CALL sp_monthly_revenue_report(2026, 10) ===
+report_year                                   2026
+report_month                                    10
+invoices_issued                                  5
+total_invoiced_amount                 2,190,000.00
+payments_received_count                          6
+total_payments_received                 740,000.00
+cohort_paid_by_month_end                740,000.00
+cohort_outstanding_at_month_end       1,450,000.00
+cohort_collection_rate_pct                 33.79 %
+cohort_paid_to_date                     740,000.00
+completed_visits                                 5
+unique_patients_served                           5
+
+  day_date  invoiced_amount  received_amount
+2026-10-10         570000.0         140000.0
+2026-10-14         570000.0         170000.0
+2026-10-15              0.0         110000.0
+2026-10-21              0.0         160000.0
+2026-10-22         320000.0          90000.0
+2026-10-23         340000.0              0.0
+2026-10-26         390000.0              0.0
+2026-10-29              0.0          70000.0
+
+=== 8. Invoices with an outstanding balance (v_invoice_balance) ===
+ invoice_id   patient_name issue_date  total_amount  paid_amount  balance_due payment_status
+         24 Dang Van Giang 2026-11-05      690000.0          0.0     690000.0         Unpaid
+         25  Trinh Van Nam 2026-11-07      460000.0          0.0     460000.0         Unpaid
+         23   Le Van Cuong 2026-10-26      390000.0          0.0     390000.0         Unpaid
+         22  Phan Thi Oanh 2026-10-23      340000.0          0.0     340000.0         Unpaid
+         17    Ngo Thi Kim 2026-09-23      570000.0     250000.0     320000.0 Partially Paid
+         19  Pham Thi Dung 2026-10-10      570000.0     250000.0     320000.0 Partially Paid
+         20    Ly Thi Minh 2026-10-14      570000.0     330000.0     240000.0 Partially Paid
+         18    Ly Thi Minh 2026-09-24      470000.0     250000.0     220000.0 Partially Paid
+         15   Chu Thi Thao 2026-09-17      590000.0     410000.0     180000.0 Partially Paid
+         21  Trinh Van Nam 2026-10-22      320000.0     160000.0     160000.0 Partially Paid
+         14   Le Van Cuong 2026-09-08      220000.0     170000.0      50000.0 Partially Paid
+Open invoices: 11   total outstanding: 3,370,000 VND
+
+=== 9. Reconciliation (v_integrity_checks) - every violation count must be 0 ===
+                                check_name  violation_count
+invoice total differs from service charges                0
+      payment status differs from payments                0
+              invoice paid above its total                0
+    invoice on a non-completed appointment                0
+         invoice without billable services                0
+          payment dated before its invoice                0
+
+Done. 18 files written under 'report_output':
+   report_output/csv/monthly_cash_flow.csv
+   report_output/csv/invoice_cohort_collection.csv
+   report_output/charts/01_monthly_cash_flow.png
+   report_output/csv/patients_served_by_month.csv
+   report_output/charts/02_patients_served.png
+   report_output/csv/doctor_workload.csv
+   report_output/charts/03_doctor_workload.png
+   report_output/csv/invoice_status.csv
+   report_output/charts/04_invoice_status.png
+   report_output/csv/payment_methods.csv
+   report_output/charts/05_payment_methods.png
+   report_output/csv/service_usage.csv
+   report_output/charts/06_top_services.png
+   report_output/csv/kpi_selected_month.csv
+   report_output/csv/daily_cash_flow_selected_month.csv
+   report_output/charts/07_daily_cumulative_cash_flow.png
+   report_output/csv/outstanding_invoices.csv
+   report_output/csv/integrity_checks.csv

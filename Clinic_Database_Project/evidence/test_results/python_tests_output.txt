@@ -1,0 +1,40 @@
+MySQL server version : 8.0.46-0ubuntu0.24.04.5
+sql_mode             : ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+
+P01a   PASS  Report Sept 2025: invoiced / received                           | expected: 1000000 / 400000 | actual: 1000000.00 / 400000.00
+P01b   PASS  Report Sept 2025: cohort at month end                           | expected: paid 400000, outstanding 600000, rate 40.00 | actual: 400000.00, 600000.00, 40.00
+P01c   PASS  Report Sept 2025: cohort to date                                | expected: 1000000 | actual: 1000000.00
+P01d   PASS  Report Sept 2025: daily set                                     | expected: 2 days (issue 20th, payment 25th) | actual: [('2025-09-20', Decimal('1000000.00'), Decimal('0.00')), ('2025-09-25', Decimal('0.00'), Decimal('400000.00'))
+P01e   PASS  Report Oct 2025: payments only                                  | expected: invoiced 0, received 600000, cohort rate NULL | actual: 0.00, 600000.00, None
+P02a   PASS  Report for a month without data                                 | expected: one KPI row of zeros, NULL rate, no daily rows | actual: 1 row, daily rows=0
+P02b   PASS  Report with invalid input (month 13)                            | expected: error 1644 | actual: error 1644: Month must be between 1 and 12
+P02c   PASS  Report with invalid input (month 0)                             | expected: error 1644 | actual: error 1644: Month must be between 1 and 12
+P02d   PASS  Report with invalid input (year 1999)                           | expected: error 1644 | actual: error 1644: Year must be between 2000 and 2100
+P03    PASS  Views and stored procedure agree                                | expected: 0 mismatching months out of 8 | actual: 0 mismatches []
+C01    PASS  Concurrent overpayment race (2 x 60% of an invoice)             | expected: one commit, one rejection (1644), paid <= total | actual: ['error', 'ok'], errors=[1644], paid=162000.00 of 270000.00, status=Partially Paid
+C02    PASS  Concurrent double booking of one doctor slot                    | expected: one booking, one rejection (1062), 1 row stored | actual: ['error', 'ok'], rows=1
+C03    PASS  Concurrent invoice creation for one appointment                 | expected: one invoice, one rejection (1062) | actual: ['error', 'ok'], invoices=1
+C04    PASS  Invoice creation racing with cancellation                       | expected: never 'Cancelled + invoice': cancel rejected (1644), status Completed, | actual: A=ok, B=error/1644, status=Completed, invoices=1
+C05    PASS  Payment racing with service deletion                            | expected: paid never exceeds the invoice total; service deletion rejected | actual: A=ok, B=error, total=280000.00, paid=279999.00
+C06    PASS  Reconciliation after all concurrency tests                      | expected: 0 violations | actual: 0
+S01a   PASS  Receptionist registers a patient                                | expected: statement succeeds | actual: statement succeeded
+S01b   PASS  Receptionist cannot record payments                             | expected: error in [1044, 1142, 1143, 1370] | actual: error 1142: INSERT command denied to user 'pytest_receptionist'@'localhost' for table 'payment'
+S01c   PASS  Receptionist cannot write diagnoses                             | expected: error in [1044, 1142, 1143, 1370] | actual: error 1143: UPDATE command denied to user 'pytest_receptionist'@'localhost' for column 'diagnosis' in 
+S02a   PASS  Doctor prescribes a service (trigger runs with definer rights)  | expected: statement succeeds | actual: statement succeeded
+S02b   PASS  Doctor writes a diagnosis                                       | expected: statement succeeds | actual: statement succeeded
+S02c   PASS  Doctor cannot touch invoices                                    | expected: error in [1044, 1142, 1143, 1370] | actual: error 1142: UPDATE command denied to user 'pytest_doctor'@'localhost' for table 'invoice'
+S02d   PASS  Doctor cannot read payments                                     | expected: error in [1044, 1142, 1143, 1370] | actual: error 1142: SELECT command denied to user 'pytest_doctor'@'localhost' for table 'payment'
+S03a   PASS  Billing cannot INSERT into invoice directly                     | expected: error in [1044, 1142, 1143, 1370] | actual: error 1142: INSERT command denied to user 'pytest_billing'@'localhost' for table 'invoice'
+S03b   PASS  Billing creates an invoice through sp_create_invoice            | expected: statement succeeds | actual: statement succeeded
+S03c   PASS  Billing cannot edit total_amount                                | expected: error in [1044, 1142, 1143, 1370] | actual: error 1142: UPDATE command denied to user 'pytest_billing'@'localhost' for table 'invoice'
+S04a   PASS  Cashier records a payment through sp_add_payment                | expected: statement succeeds | actual: statement succeeded
+S04b   PASS  Cashier cannot edit payment amounts                             | expected: error in [1044, 1142, 1143, 1370] | actual: error 1143: UPDATE command denied to user 'pytest_cashier'@'localhost' for column 'amount' in table 'p
+S04c   PASS  Cashier may correct remarks                                     | expected: statement succeeds | actual: statement succeeded
+S04d   PASS  Cashier cannot edit payment_status                              | expected: error in [1044, 1142, 1143, 1370] | actual: error 1142: UPDATE command denied to user 'pytest_cashier'@'localhost' for table 'invoice'
+S04e   PASS  Cashier cannot create invoices                                  | expected: error in [1044, 1142, 1143, 1370] | actual: error 1370: execute command denied to user 'pytest_cashier'@'localhost' for routine 'clinic_db_pytest.
+S05a   PASS  Manager reads a reporting view                                  | expected: statement succeeds | actual: statement succeeded
+S05b   PASS  Manager runs the monthly report                                 | expected: statement succeeds | actual: statement succeeded
+S05c   PASS  Manager cannot modify data                                      | expected: error in [1044, 1142, 1143, 1370] | actual: error 1142: DELETE command denied to user 'pytest_manager'@'localhost' for table 'patient'
+S05d   PASS  Manager cannot read base tables                                 | expected: error in [1044, 1142, 1143, 1370] | actual: error 1142: SELECT command denied to user 'pytest_manager'@'localhost' for table 'payment'
+
+Summary: 35 PASS, 0 FAIL out of 35 tests

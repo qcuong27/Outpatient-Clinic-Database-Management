@@ -1,0 +1,141 @@
+\section{Testing and Validation}\label{sec:testing}
+
+\subsection{Methodology and environment}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-2\tabcolsep)*260/1000\relax}p{\dimexpr(\linewidth-2\tabcolsep)*740/1000\relax}@{}}
+\toprule
+\textbf{Item} & \textbf{Details} \\
+\midrule\endhead
+Database server & MySQL 8.0.46, InnoDB, default strict \texttt{sql\_\allowbreak{}mode} including ONLY\_\allowbreak{}FULL\_\allowbreak{}GROUP\_\allowbreak{}BY \\
+Verification run & Linux; mysql client 8.0.46; Python 3.12.3; PyMySQL 1.2.4, pandas 3.0.6, matplotlib 3.11.2 \\
+Team run (source of the screenshots) & MySQL Workbench with server 8.0.46 (Figure~\ref{fig:version}); Python 3.13 in a Windows terminal; the team obtained the same results: 93/93 SQL tests and 35/35 Python tests PASS \\
+SQL test suite & \texttt{clinic\_\allowbreak{}tests.\allowbreak{}sql}: 93 test cases; helper procedures with exception handlers; results collected in a MEMORY temporary table; every scenario runs inside START TRANSACTION and ROLLBACK; before/after checksum of the sample data \\
+Python test runner & \texttt{clinic\_\allowbreak{}python\_\allowbreak{}tests.\allowbreak{}py}: builds the separate database \texttt{clinic\_\allowbreak{}db\_\allowbreak{}pytest} from \texttt{clinic\_\allowbreak{}db.\allowbreak{}sql}, runs 35 tests with real parallel connections and temporary users, then drops the database and the users \\
+Pass criterion & Each test compares the expected and the actual outcome (an error number and a message fragment, or a value). The status is computed, never typed in; failing runs were observed during development (the harness reported FAIL until the tests were corrected) \\
+\bottomrule
+\end{longtable}
+}
+
+The figures of this report are screenshots taken by the team on its own computer: query results in MySQL Workbench and program output in a terminal. Figures~\ref{fig:view-doctor} and~\ref{fig:view-appt} show a selection of the columns of the views (the views themselves are complete, as the source code of Section~\ref{sec:views} shows). The raw text outputs of the first verification run are stored in \texttt{evidence/\allowbreak{}test\_\allowbreak{}results/\allowbreak{}}. Long terminal lines are shown on rotated pages or reduced in size; the full results are in Appendices~\ref{app:sqltests} and~\ref{app:pytests}.
+
+\shot{37}{MySQL server version of the team's installation (MySQL Workbench): 8.0.46\label{fig:version}}{Version screenshot}
+
+\subsection{Coverage of the required scenarios}
+
+Every scenario required by the assignment and by the improvement checklist is covered by at least one test; the status is computed from the recorded results.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-6\tabcolsep)*420/1000\relax}p{\dimexpr(\linewidth-6\tabcolsep)*280/1000\relax}p{\dimexpr(\linewidth-6\tabcolsep)*150/1000\relax}p{\dimexpr(\linewidth-6\tabcolsep)*150/1000\relax}@{}}
+\toprule
+\textbf{Scenario} & \textbf{Test IDs} & \textbf{Checks executed} & \textbf{Status} \\
+\midrule\endhead
+Valid invoice creation & T01a-c & 3 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Duplicate invoice creation & T02, C03 & 2 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Invoice for a Scheduled appointment & T03a-b, T25a & 3 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Invoice for a Cancelled appointment & T04, T33 & 2 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Invoice without valid services & T05 & 1 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Partial payment & T06a-b & 2 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Full payment & T07a-b & 2 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Payment deletion & T08a-d & 4 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Payment amount modification & T09a-d & 4 & \textcolor{green!45!black}{\textbf{PASS}} \\
+INSERT overpayment & T10, T10b, C01 & 3 & \textcolor{green!45!black}{\textbf{PASS}} \\
+UPDATE overpayment & T11 & 1 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Zero or negative payment & T12a-b & 2 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Payment transferred between invoices (rejected) & T13 & 1 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Service quantity modification & T14a-c & 3 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Service insertion & T15a-c & 3 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Service deletion & T16a-c & 3 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Service ID modification & T17a-c & 3 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Historical service price modification & T18a-e, T29d & 6 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Invoice reduction below paid amount & T19a, C05 & 2 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Duplicate doctor appointment & T20a-c, C02 & 4 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Cross-month payments & T21a-e, P01a-e & 10 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Completed appointment without invoice in Patients Served & T22a-b & 2 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Doctor without appointments & T23 & 1 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Scheduled / Cancelled service usage excluded & T24a-e & 5 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Direct invalid invoice insertion & T25a-d, S03a & 5 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Cancellation of an invoiced appointment & T26, C04 & 2 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Month without data & T27, P02a & 2 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Foreign key violations & T28a-g & 7 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Additional: manual edit of derived columns & T29a-d & 4 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Additional: CHECK / UNIQUE / optional e-mail & T30a-d, T31, T35, T36a-b & 8 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Additional: payment date, moving a service, prescription on a cancelled visit & T32, T34, T33 & 3 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Additional: invalid procedure input; views versus procedure & P02b-d, P03 & 4 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Additional: privileges of the five roles & S01a-S05d (19 checks) & 19 & \textcolor{green!45!black}{\textbf{PASS}} \\
+Additional: reconciliation and untouched sample data & T00a, T08e, T18e, T97, T98, T99, C06 & 7 & \textcolor{green!45!black}{\textbf{PASS}} \\
+\bottomrule
+\end{longtable}
+}
+
+Complete lists of the 93 SQL tests and of the 35 Python tests, with the expected and the actual result of each, are given in Appendices~\ref{app:sqltests} and~\ref{app:pytests}.
+
+\subsection{SQL test suite results}
+
+The suite ended with \textbf{93 PASS and 0 FAIL} out of 93 test cases. It was run twice on a freshly loaded database in the verification environment and once more by the team on its own computer (the screenshots below), always with identical results. Test T98 confirms that the row counts, sums and statuses are identical before and after the suite (the sample dataset is not modified), and T00a and T99 confirm zero reconciliation violations before and after.
+
+\shot{38}{\texttt{clinic\_\allowbreak{}tests.\allowbreak{}sql} results, part 1 of 4}{Test grid rows 1 to 24}
+
+\shot{39}{\texttt{clinic\_\allowbreak{}tests.\allowbreak{}sql} results, part 2 of 4}{Test grid rows 25 to 49}
+
+\shot{40}{\texttt{clinic\_\allowbreak{}tests.\allowbreak{}sql} results, part 3 of 4}{Test grid rows 50 to 73}
+
+\shot{41}{\texttt{clinic\_\allowbreak{}tests.\allowbreak{}sql} results, part 4 of 4}{Test grid rows 74 to 93}
+
+\shot{42}{\texttt{clinic\_\allowbreak{}tests.\allowbreak{}sql} summary: 93 tests PASS}{Summary grid}
+
+\subsection{Python tests: procedure results, concurrency and privileges}
+
+The Python runner executed 35 tests with \textbf{35 PASS and 0 FAIL}: ten stored-procedure checks (the cross-month example of an invoice of 1,000,000 VND paid 400,000 in September and 600,000 in October, a month without data, invalid input, and the agreement between views and procedure for every month), six concurrency checks and nineteen privilege checks.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-4\tabcolsep)*100/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*550/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*350/1000\relax}@{}}
+\toprule
+\textbf{Test} & \textbf{What two parallel connections did} & \textbf{Result} \\
+\midrule\endhead
+C01 & Two cashiers each pay 60 \% of the same invoice (the lock is held for one second) & One commit, one rejection (error 1644); paid $\leq$ total \\
+C02 & Two receptionists book the same doctor slot & One booking, one rejection (error 1062) \\
+C03 & Two users create the invoice of the same appointment & One invoice, one rejection (error 1062) \\
+C04 & Invoice creation while another session cancels the same appointment & Cancellation rejected (1644); never a cancelled invoiced visit \\
+C05 & A payment of almost the whole invoice while another session deletes a service & Paid never exceeds the total; deletion rejected \\
+\bottomrule
+\end{longtable}
+}
+
+\textbf{Negative control.} To prove that C01 is a meaningful test, it was repeated against a copy of the database in which the payment trigger had no invoice lock and used plain reads. With the real trigger C01 \textbf{passes} (paid 162,000 of 270,000); without the lock C01 \textbf{fails}: both payments were accepted and the invoice was over-paid (324,000 of 270,000). The lock is therefore what prevents the race (file \texttt{evidence/\allowbreak{}test\_\allowbreak{}results/\allowbreak{}negative\_\allowbreak{}control\_\allowbreak{}C01.\allowbreak{}txt}).
+
+\shot{43}{\texttt{clinic\_\allowbreak{}python\_\allowbreak{}tests.\allowbreak{}py} (team run): MySQL version, procedure, concurrency and first privilege tests}{Python tests part 1}
+
+\shot{44}{\texttt{clinic\_\allowbreak{}python\_\allowbreak{}tests.\allowbreak{}py}: remaining privilege tests and the summary (35 PASS, 0 FAIL)}{Python tests part 2}
+
+\subsection{Data reconciliation}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-2\tabcolsep)*500/1000\relax}p{\dimexpr(\linewidth-2\tabcolsep)*500/1000\relax}@{}}
+\toprule
+\textbf{Reconciliation} & \textbf{Result} \\
+\midrule\endhead
+\texttt{v\_\allowbreak{}integrity\_\allowbreak{}checks} (invoice total versus services, status versus payments, overpaid invoices, invoices on non-completed visits, invoices without services, payments before the invoice) & 0 violations in every check, before and after all tests \\
+Sum of the invoice amounts & 12,130,000 VND \\
+Sum of the service charges of Completed visits (\texttt{v\_\allowbreak{}service\_\allowbreak{}usage}) & 13,250,000 VND = invoiced 12,130,000 + not yet invoiced 1,120,000 (3 visits) \\
+Sum of the monthly invoiced amounts (\texttt{v\_\allowbreak{}revenue\_\allowbreak{}by\_\allowbreak{}month}) & 12,130,000 VND = sum of the invoices \\
+Sum of the monthly cash received (\texttt{v\_\allowbreak{}revenue\_\allowbreak{}by\_\allowbreak{}month}) & 8,760,000 VND = sum of the 43 payments \\
+Outstanding balance & 3,370,000 VND = invoiced 12,130,000 - received 8,760,000; equal to the sum of the cohort \texttt{outstanding\_\allowbreak{}to\_\allowbreak{}date}; no negative balance \\
+Row counts & patient 18, doctor 6, appointment 36, treatment\_\allowbreak{}service 22, appointment\_\allowbreak{}service 67, invoice 25, payment 43, staff 6 (all above the required minimums) \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Execution limitations}
+
+\begin{itemize}
+  \item The project was executed on MySQL \textbf{8.0.46} only (two installations: the verification environment and the team's computer). Other MySQL versions (8.4, 9.x), MariaDB and macOS were \textbf{not tested}; the code uses only MySQL 8.0 features (CHECK constraints, generated columns, roles, expression defaults), but this is not a verification.
+  \item The screenshots come from a single run on the team's computer; Figures~\ref{fig:view-doctor} and~\ref{fig:view-appt} show selected columns of the views.
+  \item The concurrency tests cover five specific races with two connections; heavier workloads and deadlock behaviour under load were \textbf{not} tested.
+  \item The sample data is synthetic and small; performance (EXPLAIN plans, larger volumes) was \textbf{not} evaluated.
+\end{itemize}
+

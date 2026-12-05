@@ -1,0 +1,23 @@
+service_id,service_name,current_unit_price,times_prescribed,total_quantity,charged_revenue
+4,Dermatology Consultation,270000.0,9,9,2250000.0
+6,Gynecology Consultation,280000.0,6,6,1680000.0
+5,ENT Consultation,220000.0,5,5,1100000.0
+2,Cardiology Consultation,300000.0,3,3,900000.0
+17,Allergy Skin Test,400000.0,2,2,800000.0
+18,Antibiotic Course,190000.0,4,4,720000.0
+16,ENT Endoscopy,350000.0,2,2,700000.0
+22,Vitamin Supplement,110000.0,5,6,660000.0
+21,Topical Skin Cream,130000.0,4,5,650000.0
+20,Antihistamine Medication,90000.0,6,7,630000.0
+15,Obstetric Ultrasound,300000.0,2,2,600000.0
+7,Complete Blood Count,130000.0,4,4,480000.0
+1,General Examination,150000.0,3,3,450000.0
+3,Pediatric Consultation,200000.0,2,2,400000.0
+19,Pain Relief Medication,70000.0,3,5,350000.0
+14,Abdominal Ultrasound,250000.0,1,1,250000.0
+11,Urinalysis,80000.0,3,3,240000.0
+9,Lipid Panel,180000.0,1,1,180000.0
+12,Electrocardiogram (ECG),150000.0,1,1,150000.0
+8,Blood Glucose Test,60000.0,1,1,60000.0
+10,Liver Function Test,200000.0,0,0,0.0
+13,Chest X-Ray,220000.0,0,0,0.0

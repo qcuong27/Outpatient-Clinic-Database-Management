@@ -1,0 +1,89 @@
+\section{Python Integration and Reporting}\label{sec:python}
+
+\subsection{Design of the Python programs}
+
+Three modules work with PyMySQL, pandas and matplotlib: \texttt{clinic\_\allowbreak{}config.\allowbreak{}py} (configuration and connection), \texttt{clinic\_\allowbreak{}report.\allowbreak{}py} (queries, CSV files and charts) and \texttt{clinic\_\allowbreak{}python\_\allowbreak{}tests.\allowbreak{}py} (tests that need several connections or result sets). Key design points:
+
+\begin{itemize}
+  \item \textbf{Credentials are never in the source code.} Host, port, user, password, database and an optional socket come from environment variables, optionally loaded from a local \texttt{.\allowbreak{}env} file (\texttt{.\allowbreak{}env.\allowbreak{}example} contains placeholders only and \texttt{.\allowbreak{}gitignore} excludes \texttt{.\allowbreak{}env}). If a variable is missing the program stops with a clear message (exit code 2).
+  \item \textbf{Connection and database errors are handled} (unreachable server, wrong credentials, an invalid month passed to the procedure); connections are always closed in a \texttt{finally} block.
+  \item \textbf{Parameterized queries} are used wherever a value is supplied: the LIMIT of the top-N chart, the balance filter and the stored-procedure arguments.
+  \item \textbf{Robust data handling.} Empty results produce a readable no-data chart and an empty CSV instead of an exception; Decimal and NULL values are converted explicitly; missing months in the monthly series are filled with zeros; the collection rate is computed in SQL with NULLIF, so a division by zero returns NULL.
+  \item \textbf{Reproducible output.} The output folders are created automatically; running the program twice overwrites the same file names (charts 01 to 07 and 11 CSV files).
+  \item \textbf{Only corrected database logic is used.} All KPIs come from the views and from \texttt{sp\_\allowbreak{}monthly\_\allowbreak{}revenue\_\allowbreak{}report}; Python contains no business calculation except formatting. The program ends with a reconciliation check on \texttt{v\_\allowbreak{}integrity\_\allowbreak{}checks} and returns exit code 1 if a violation exists.
+\end{itemize}
+
+Connection helper (\texttt{clinic\_\allowbreak{}config.\allowbreak{}py}):
+
+\lstinputlisting[language=Python,basicstyle=\ttfamily\scriptsize,numbers=left,numberstyle=\tiny\color{gray},numbersep=5pt]{code/excerpt_config.py}
+
+Stored-procedure call and the monthly cash-flow report (\texttt{clinic\_\allowbreak{}report.\allowbreak{}py}):
+
+\lstinputlisting[language=Python,basicstyle=\ttfamily\scriptsize,numbers=left,numberstyle=\tiny\color{gray},numbersep=5pt]{code/excerpt_report.py}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-4\tabcolsep)*340/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*260/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*400/1000\relax}@{}}
+\toprule
+\textbf{Report / chart} & \textbf{Data source} & \textbf{Output files} \\
+\midrule\endhead
+1 Monthly invoiced vs cash received & \texttt{v\_\allowbreak{}revenue\_\allowbreak{}by\_\allowbreak{}month}, \texttt{v\_\allowbreak{}invoice\_\allowbreak{}cohort\_\allowbreak{}collection} & \texttt{charts/\allowbreak{}01\_\allowbreak{}monthly\_\allowbreak{}cash\_\allowbreak{}flow.\allowbreak{}png}; \texttt{csv/\allowbreak{}monthly\_\allowbreak{}cash\_\allowbreak{}flow.\allowbreak{}csv}, \texttt{invoice\_\allowbreak{}cohort\_\allowbreak{}collection.\allowbreak{}csv} \\
+2 Completed visits and unique patients & \texttt{v\_\allowbreak{}patients\_\allowbreak{}served\_\allowbreak{}by\_\allowbreak{}month} & \texttt{charts/\allowbreak{}02\_\allowbreak{}patients\_\allowbreak{}served.\allowbreak{}png}; \texttt{csv/\allowbreak{}patients\_\allowbreak{}served\_\allowbreak{}by\_\allowbreak{}month.\allowbreak{}csv} \\
+3 Doctor workload & \texttt{v\_\allowbreak{}doctor\_\allowbreak{}workload} & \texttt{charts/\allowbreak{}03\_\allowbreak{}doctor\_\allowbreak{}workload.\allowbreak{}png}; \texttt{csv/\allowbreak{}doctor\_\allowbreak{}workload.\allowbreak{}csv} \\
+4 Invoices by payment status & \texttt{v\_\allowbreak{}invoice\_\allowbreak{}balance} & \texttt{charts/\allowbreak{}04\_\allowbreak{}invoice\_\allowbreak{}status.\allowbreak{}png}; \texttt{csv/\allowbreak{}invoice\_\allowbreak{}status.\allowbreak{}csv} \\
+5 Cash received by payment method & table \texttt{payment} & \texttt{charts/\allowbreak{}05\_\allowbreak{}payment\_\allowbreak{}methods.\allowbreak{}png}; \texttt{csv/\allowbreak{}payment\_\allowbreak{}methods.\allowbreak{}csv} \\
+6 Top 10 services by charged revenue & \texttt{v\_\allowbreak{}service\_\allowbreak{}usage} & \texttt{charts/\allowbreak{}06\_\allowbreak{}top\_\allowbreak{}services.\allowbreak{}png}; \texttt{csv/\allowbreak{}service\_\allowbreak{}usage.\allowbreak{}csv} \\
+7 Cumulative daily cash flow of a month & \texttt{sp\_\allowbreak{}monthly\_\allowbreak{}revenue\_\allowbreak{}report} & \texttt{charts/\allowbreak{}07\_\allowbreak{}daily\_\allowbreak{}cumulative\_\allowbreak{}cash\_\allowbreak{}flow.\allowbreak{}png}; \texttt{csv/\allowbreak{}kpi\_\allowbreak{}selected\_\allowbreak{}month.\allowbreak{}csv}, \texttt{daily\_\allowbreak{}cash\_\allowbreak{}flow\_\allowbreak{}selected\_\allowbreak{}month.\allowbreak{}csv} \\
+Outstanding invoices; reconciliation & \texttt{v\_\allowbreak{}invoice\_\allowbreak{}balance}; \texttt{v\_\allowbreak{}integrity\_\allowbreak{}checks} & \texttt{csv/\allowbreak{}outstanding\_\allowbreak{}invoices.\allowbreak{}csv}, \texttt{csv/\allowbreak{}integrity\_\allowbreak{}checks.\allowbreak{}csv} \\
+\bottomrule
+\end{longtable}
+}
+
+Run with \texttt{python clinic\_\allowbreak{}report.\allowbreak{}py [--year 2026 --month 10] [--outdir report\_\allowbreak{}output]}. Without a month, the month of the latest payment is used for chart 7. The exit codes are 0 (success), 1 (reconciliation violation) and 2 (configuration or connection error).
+
+\subsection{Execution (console output)}
+
+The following screenshots show one complete run of \texttt{clinic\_\allowbreak{}report.\allowbreak{}py} on the team's computer.
+
+\shot{25}{\texttt{clinic\_\allowbreak{}report.\allowbreak{}py}, part 1: command, connection to MySQL 8.0.46, monthly cash flow and invoice cohorts}{Terminal part 1}
+
+\shot{26}{\texttt{clinic\_\allowbreak{}report.\allowbreak{}py}, part 2: patients served, doctor workload and invoice status}{Terminal part 2}
+
+\shot{27}{\texttt{clinic\_\allowbreak{}report.\allowbreak{}py}, part 3: payment methods and top services}{Terminal part 3}
+
+\shot{28}{\texttt{clinic\_\allowbreak{}report.\allowbreak{}py}, part 4: result of \texttt{sp\_\allowbreak{}monthly\_\allowbreak{}revenue\_\allowbreak{}report(2026, 10)} with the formatted KPI row}{Terminal part 4a}
+
+\shot{29}{\texttt{clinic\_\allowbreak{}report.\allowbreak{}py}, part 5: outstanding invoices, reconciliation and the 18 generated files}{Terminal part 4b}
+
+\subsection{Generated charts and their interpretation}
+
+The observations below describe only what the synthetic data shows; they are not forecasts.
+
+\shotp{30}{Monthly invoiced amount versus cash received (million VND)}{Chart 01}
+
+Invoiced amounts range from 1,150,000 VND (November) to 2,500,000 VND (September). Cash received equals the invoiced amount in June and July, but is lower in August (1,810,000 VND received against 2,390,000 VND invoiced), September, October and November. A shortfall in a month does not mean that the invoices of that month stayed unpaid: the August invoices were fully collected later (cohort collection 100.0\%), which is why cash receipts and invoice cohorts are reported separately.
+
+\shotp{31}{Completed visits and unique patients served per month}{Chart 02}
+
+Completed visits per month are 4, 4, 5, 5, 5, 5 (June to November), 28 in total. Unique patients are 3, 3, 5, 5, 5, 5: in June and July some patients visited more than once, so visits exceed unique patients. The chart counts patients whether or not an invoice exists; in November, 5 visits were completed but only 2 invoices were issued.
+
+\shotp{32}{Doctor workload by visit status}{Chart 03}
+
+Dr. Pham Thi Ngoc (Dermatology) has 10 of the 36 appointments; Pediatrics has the fewest (2). The 3 cancellations occur only for General Medicine, Cardiology and ENT; 5 future appointments are scheduled.
+
+\shotp{33}{Invoices by payment status}{Chart 04}
+
+14 invoices are Paid, 7 are Partially Paid (balance 1,490,000 VND) and 4 are Unpaid (1,880,000 VND).
+
+\shotp{34}{Cash received by payment method}{Chart 05}
+
+Card accounts for 16 payments (3,510,000 VND, 40.1\% of the cash received), transfer for 13 payments (30.4\%) and cash for 14 payments (29.6\%).
+
+\shotp{35}{Top 10 services by charged revenue (completed visits)}{Chart 06}
+
+The chart shows \textbf{charged revenue} (quantity x price at the visit), not profit. Dermatology Consultation leads with 2,250,000 VND from 9 prescriptions; the three leading services account for 38.0\% of the 13,250,000 VND charged in completed visits. 2 of 22 catalogue services were never used in a completed visit.
+
+\shotp{36}{Cumulative invoiced amount and cash received in October 2026 (daily result set of \texttt{sp\_\allowbreak{}monthly\_\allowbreak{}revenue\_\allowbreak{}report})}{Chart 07}
+
+The step lines accumulate the daily result set of the stored procedure for the month of the latest payment (October 2026): the invoices are issued during the first part of the month, while the cash arrives more slowly.
+

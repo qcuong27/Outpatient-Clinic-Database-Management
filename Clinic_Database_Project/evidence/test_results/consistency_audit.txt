@@ -1,0 +1,33 @@
+PASS  clinic_db.sql equals the concatenation of the six parts
+PASS  clinic_tests.sql identical to the tested file
+PASS  SQL code in the report matches the source files (708 lines)
+PASS  all 50 table columns appear in the report
+PASS  all 30 views, routines and triggers are mentioned
+PASS  counts stated in the summary (8 views, 4 procedures, 3 functions, 15 triggers)
+PASS  SQL suite 93 PASS / 0 FAIL
+PASS  Python tests 35 PASS / 0 FAIL
+PASS  report states 93 and 35 tests
+PASS  monthly_cash_flow.csv = v_revenue_by_month
+PASS  invoice_cohort_collection.csv = view
+PASS  patients_served_by_month.csv = view
+PASS  doctor_workload.csv = view
+PASS  service_usage.csv = view
+PASS  outstanding_invoices.csv = view
+PASS  11 CSV files and 7 charts exist
+PASS  findings.json = current CSV totals
+PASS  views and stored procedure agree for every month
+PASS  v_integrity_checks all zero
+PASS  outstanding = invoiced - received and never negative
+PASS  service charges = invoiced + not yet invoiced
+PASS  sample-data minimums (15/5/30/20/40/25/40/5), several specializations and statuses
+PASS  no orphan records
+PASS  partial and full payments both exist
+PASS  no outdated names, default credentials or 'most profitable' wording
+PASS  report does not claim BCNF for the schema
+PASS  no hard-coded password in Python files
+PASS  PDF (from LaTeX) has a contents page, the traceability appendix and no unresolved references
+PASS  PDF has 44 numbered figures
+PASS  LaTeX listings are identical to the submitted SQL parts
+PASS  43 numbered figure captions, consecutive
+
+Summary: 31 of 31 checks passed

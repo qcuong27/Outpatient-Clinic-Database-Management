@@ -1,0 +1,50 @@
+\section{Sample Data and Integrity Checks}\label{sec:seed}
+
+\subsection{Data volumes}
+
+The sample data is inserted by the INSERT statements of part 2 of \texttt{clinic\_\allowbreak{}db.\allowbreak{}sql} (the full script is reproduced in Appendix~\ref{app:data}). The assignment minimums and the verified row counts are:
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-6\tabcolsep)*250/1000\relax}p{\dimexpr(\linewidth-6\tabcolsep)*120/1000\relax}p{\dimexpr(\linewidth-6\tabcolsep)*120/1000\relax}p{\dimexpr(\linewidth-6\tabcolsep)*510/1000\relax}@{}}
+\toprule
+\textbf{Entity} & \textbf{Minimum} & \textbf{Inserted} & \textbf{Notes} \\
+\midrule\endhead
+PATIENT & 15 & 18 & Adults and children; three children without e-mail \\
+DOCTOR & 5 & 6 & 6 different specializations (General Medicine, Cardiology, Pediatrics, Dermatology, ENT, Obstetrics and Gynecology) \\
+APPOINTMENT & 30 & 36 & 28 Completed, 5 Scheduled (future dates), 3 Cancelled; June to November 2026 \\
+TREATMENT\_\allowbreak{}SERVICE & 20 & 22 & Consultations, laboratory tests, imaging, endoscopy, allergy test, medications \\
+APPOINTMENT\_\allowbreak{}SERVICE & 40 & 67 & 1 to 3 services per completed visit, each with its historical price \\
+INVOICE & 25 & 25 & 14 Paid, 7 Partially Paid, 4 Unpaid \\
+PAYMENT & 40 & 43 & Cash, card and transfer; 11 of the 14 paid invoices were settled in several instalments; all 7 partially paid invoices have two payments \\
+STAFF & 5 & 6 & Receptionists, cashiers, billing accountant, scheduling coordinator \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Characteristics of the data}
+
+\begin{itemize}
+  \item Doctors represent six different specializations; appointments cover all three statuses; payments include partial and full payments by all three methods.
+  \item All records satisfy the final constraints and rules: there are no orphan records, no invoice paid above its total and no negative balance (verified by \texttt{v\_\allowbreak{}integrity\_\allowbreak{}checks} and by the reconciliation tests).
+  \item Three completed visits (3 visits, 1,120,000 VND of services) are deliberately left without an invoice, so that invoice creation can be demonstrated and reported.
+\end{itemize}
+
+\textbf{Documented changes compared with the previous version of the project.} (1) \texttt{appointment\_\allowbreak{}service} now stores \texttt{unit\_\allowbreak{}price\_\allowbreak{}at\_\allowbreak{}visit}, equal to the price used in the previous \texttt{total\_\allowbreak{}price}, so \textbf{no invoice amount changed}; \texttt{total\_\allowbreak{}price} is generated. (2) The catalogue prices of three services were raised with effect from 2026-11-27 to demonstrate historical pricing. (3) All other rows (patients, doctors, staff, appointments, invoices, payments) are identical to the previous dataset; this was verified by comparing the INSERT statements.
+
+\subsection{Evidence: sample data}
+
+\shot{08}{Row count of every table}{Row counts}
+
+\shot{09}{Appointments by visit status and invoices by payment status}{Status distribution}
+
+\shot{10}{Historical pricing: lines prescribed before the 2026-11-27 price increase keep \texttt{unit\_\allowbreak{}price\_\allowbreak{}at\_\allowbreak{}visit} while the catalogue price is higher\label{fig:histprice}}{Historical price query}
+
+\shot{11}{Sample prescription lines (\texttt{total\_\allowbreak{}price} is generated)}{SELECT * FROM appointment\_\allowbreak{}service LIMIT 14}
+
+\subsection{Reconciliation view}
+
+The view \texttt{v\_\allowbreak{}integrity\_\allowbreak{}checks} returns six violation counts that must all be zero: the invoice total differs from the service charges; the payment status differs from the payments; an invoice is paid above its total; an invoice belongs to a non-completed appointment; an invoice has no billable service; a payment is dated before its invoice. It is used by the SQL tests, by the Python program and by the final audit.
+
+\shot{12}{\texttt{v\_\allowbreak{}integrity\_\allowbreak{}checks}: every violation count is zero}{SELECT * FROM v\_\allowbreak{}integrity\_\allowbreak{}checks}
+

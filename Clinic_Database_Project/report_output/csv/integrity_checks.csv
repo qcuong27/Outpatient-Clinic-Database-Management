@@ -1,0 +1,7 @@
+check_name,violation_count
+invoice total differs from service charges,0
+payment status differs from payments,0
+invoice paid above its total,0
+invoice on a non-completed appointment,0
+invoice without billable services,0
+payment dated before its invoice,0

@@ -1,0 +1,116 @@
+\section{Business Findings and Recommendations}\label{sec:findings}
+
+\textbf{Important.} The dataset is \textbf{synthetic}. The findings below demonstrate what the database and the Python reports can reveal; they are not verified performance data of a real clinic, and no trend is extrapolated. Every figure comes from the corrected views and the stored procedure and matches the exported CSV files (\texttt{report\_\allowbreak{}output/\allowbreak{}csv/\allowbreak{}}). Each finding separates the \textbf{observation} (evidence and interpretation) from the \textbf{recommendation}. Because the data contains no payment due dates, open balances are described as open, never as overdue.
+
+\subsection{F1 -- Outstanding invoice balances and collection performance}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-2\tabcolsep)*170/1000\relax}p{\dimexpr(\linewidth-2\tabcolsep)*830/1000\relax}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Detail} \\
+\midrule\endhead
+Evidence & 25 invoices = 12,130,000 VND; payments 8,760,000 VND; outstanding 3,370,000 VND (27.8\% of the invoiced amount) on 11 open invoices: 7 Partially Paid (1,490,000 VND) and 4 Unpaid (1,880,000 VND). Cohort collection rate to date: Jun 100.0\%, Jul 100.0\%, Aug 100.0\%, Sep 69.2\%, Oct 33.79\%, Nov 0.0\%. The oldest open invoice was issued on 2026-09-08. \\
+Interpretation & Invoices issued from June to August are fully collected; the share collected falls for the more recent cohorts (September, October, November). This is what one would expect when recent invoices have had less time to be paid, but the data has no due dates to judge lateness. \\
+Implication & Roughly 27.8\% of the invoiced revenue is not yet received; the September cohort still has 770,000 VND open. \\
+Recommendation & Add a payment due date (or payment terms) to \texttt{invoice} in a future version, review the \texttt{v\_\allowbreak{}invoice\_\allowbreak{}balance} list weekly, and follow up first on the oldest partially paid invoices. \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{F2 -- Monthly invoicing versus cash receipts}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-2\tabcolsep)*170/1000\relax}p{\dimexpr(\linewidth-2\tabcolsep)*830/1000\relax}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Detail} \\
+\midrule\endhead
+Evidence & Invoiced / received (VND): Jun 1,770,000 / 1,770,000; Jul 2,130,000 / 2,130,000; Aug 2,390,000 / 1,810,000; Sep 2,500,000 / 2,310,000; Oct 2,190,000 / 740,000; Nov 1,150,000 / 0. The August invoices (2,390,000 VND) received 1,810,000 VND in August; the remaining 580,000 VND arrived in later months (August cohort 100.0\% collected). \\
+Interpretation & Cash received in a month mixes the payments for that month's invoices and for earlier invoices, so it cannot be read as the collection of the month's invoices. \\
+Implication & Judging a month only by the cash received (or only by the invoiced amount) would misstate its performance. \\
+Recommendation & Keep reporting both measures together and use the cohort view when judging how well the invoices of a month were collected. \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{F3 -- Completed visits that are not invoiced yet}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-2\tabcolsep)*170/1000\relax}p{\dimexpr(\linewidth-2\tabcolsep)*830/1000\relax}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Detail} \\
+\midrule\endhead
+Evidence & 3 completed visits with service charges of 1,120,000 VND have no invoice (8.5\% of the 13,250,000 VND charged in completed visits). \\
+Interpretation & Charges exist for these visits, but they are not yet part of the invoiced revenue, the receivable balances or the monthly invoiced figures. \\
+Implication & Revenue recognition and cash collection are delayed until the invoices are created. \\
+Recommendation & Create the invoice when the visit is completed (\texttt{sp\_\allowbreak{}create\_\allowbreak{}invoice} already exists); a daily check of \texttt{v\_\allowbreak{}appointments\_\allowbreak{}summary} where \texttt{billing\_\allowbreak{}status} = 'Not invoiced' would catch omissions. \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{F4 -- Patients served}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-2\tabcolsep)*170/1000\relax}p{\dimexpr(\linewidth-2\tabcolsep)*830/1000\relax}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Detail} \\
+\midrule\endhead
+Evidence & 28 completed visits by 13 different patients (2.15 visits per patient). Completed visits per month (June to November): 4, 4, 5, 5, 5, 5; unique patients: 3, 3, 5, 5, 5, 5. \\
+Interpretation & Monthly activity is stable at four to five completed visits; in June and July repeat visits make the visits exceed the unique patients. \\
+Implication & Counting patients from invoices instead of visits would have understated November (5 completed visits, 2 invoices issued in that month). \\
+Recommendation & Track completed visits and unique patients as separate indicators; the share of repeat visits can serve as a simple retention indicator. \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{F5 -- Doctor workload}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-2\tabcolsep)*170/1000\relax}p{\dimexpr(\linewidth-2\tabcolsep)*830/1000\relax}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Detail} \\
+\midrule\endhead
+Evidence & Dr. Pham Thi Ngoc (Dermatology) handles 10 of 36 appointments (27.8\%); Dr. Le Quang Huy (Pediatrics) handles 2 (5.6\%). The invoiced amount per doctor ranges from 430,000 to 3,570,000 VND. 3 of 36 appointments (8.3\%) were cancelled. \\
+Interpretation & The workload is unevenly distributed across the specializations. The sample contains only three child patients, so the low Pediatrics figure reflects the synthetic data rather than a real demand. \\
+Implication & A concentrated workload can create waiting time for the busiest specialty and idle capacity elsewhere. \\
+Recommendation & With real data, compare the workload with the available slots of each doctor, add capacity where the utilization is highest, and record a cancellation reason so that cancellations can be analysed. \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{F6 -- Demand for treatment services}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-2\tabcolsep)*170/1000\relax}p{\dimexpr(\linewidth-2\tabcolsep)*830/1000\relax}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Detail} \\
+\midrule\endhead
+Evidence & Dermatology Consultation: 9 prescriptions, 2,250,000 VND; the top three services represent 38.0\% of the 13,250,000 VND charged in completed visits; 2 of 22 catalogue services were never used in a completed visit. \\
+Interpretation & In this dataset every completed visit contains one consultation, so the consultation services lead by construction. The ranking shows charged revenue, not profit (no cost data exists). \\
+Implication & Charged revenue is concentrated in the specialist consultations; unused catalogue entries add maintenance without demand. \\
+Recommendation & With real data, add service costs to compute margins before calling a service the most profitable, and review the catalogue entries that are never used. \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{F7 -- Payment methods and instalments}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-2\tabcolsep)*170/1000\relax}p{\dimexpr(\linewidth-2\tabcolsep)*830/1000\relax}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Detail} \\
+\midrule\endhead
+Evidence & Card 16 payments (40.1\% of the cash received), transfer 13 (30.4\%), cash 14 (29.6\%). 11 of the 14 fully paid invoices were settled in two or three instalments. \\
+Interpretation & The three methods are used in similar proportions, and settling an invoice in instalments is common in the sample. \\
+Implication & Instalment payments make balance tracking essential; a mix of methods requires the reconciliation of three channels. \\
+Recommendation & Keep the three methods and the partial-payment feature, and reconcile card and transfer receipts with the bank statements periodically. \\
+\bottomrule
+\end{longtable}
+}
+

@@ -1,0 +1,46 @@
+\section{Views}\label{sec:views}
+
+Eight views form the read-only reporting layer. Every view joins several tables, aggregates, and \textbf{pre-aggregates the one-to-many side} (services, payments) before joining, so that an invoice with three payments is never counted three times. All views run under ONLY\_\allowbreak{}FULL\_\allowbreak{}GROUP\_\allowbreak{}BY and use readable aliases.
+
+\lstinputlisting[language=MySQL,basicstyle=\ttfamily\scriptsize,numbers=left,numberstyle=\tiny\color{gray},numbersep=5pt]{sql/05_views.sql}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-6\tabcolsep)*200/1000\relax}p{\dimexpr(\linewidth-6\tabcolsep)*250/1000\relax}p{\dimexpr(\linewidth-6\tabcolsep)*330/1000\relax}p{\dimexpr(\linewidth-6\tabcolsep)*220/1000\relax}@{}}
+\toprule
+\textbf{View} & \textbf{Tables joined} & \textbf{Aggregation / conditions} & \textbf{Purpose} \\
+\midrule\endhead
+\texttt{v\_\allowbreak{}appointments\_\allowbreak{}summary} & \texttt{appointment}, \texttt{patient}, \texttt{doctor}, \texttt{appointment\_\allowbreak{}service} (pre-aggregated), \texttt{invoice} & COUNT/SUM of services per visit; \texttt{billing\_\allowbreak{}status} = 'Not invoiced' through COALESCE & Agenda with billing state \\
+\texttt{v\_\allowbreak{}doctor\_\allowbreak{}workload} & \texttt{doctor} LEFT JOIN \texttt{appointment} LEFT JOIN \texttt{invoice} & Conditional counts per status, COUNT DISTINCT patients, SUM invoiced; COALESCE/CAST so doctors without appointments return 0, never NULL & Workload and invoiced amount per doctor \\
+\texttt{v\_\allowbreak{}revenue\_\allowbreak{}by\_\allowbreak{}month} & months (UNION of invoice and payment months), invoice and payment aggregates & Invoiced by issue date, cash received by payment date; months with only payments are included & Monthly cash flow \\
+\texttt{v\_\allowbreak{}invoice\_\allowbreak{}cohort\_\allowbreak{}collection} & \texttt{invoice} LEFT JOIN pre-aggregated payments & SUM invoiced, collected to date, outstanding, collection rate (NULLIF) & Collection performance of each invoice cohort \\
+\texttt{v\_\allowbreak{}patients\_\allowbreak{}served\_\allowbreak{}by\_\allowbreak{}month} & \texttt{appointment} & WHERE Completed; COUNT visits and COUNT DISTINCT patients by appointment date & Patients served (independent of invoices) \\
+\texttt{v\_\allowbreak{}invoice\_\allowbreak{}balance} & \texttt{invoice}, \texttt{appointment}, \texttt{patient}, pre-aggregated payments & Paid, balance due, payment count & Who still owes money \\
+\texttt{v\_\allowbreak{}service\_\allowbreak{}usage} & \texttt{treatment\_\allowbreak{}service} LEFT JOIN (\texttt{appointment\_\allowbreak{}service} JOIN \texttt{appointment} WHERE Completed, grouped) & Only Completed visits contribute; unused services show zeros; revenue uses the historical price & Service demand and charged revenue \\
+\texttt{v\_\allowbreak{}integrity\_\allowbreak{}checks} & \texttt{invoice}, \texttt{appointment\_\allowbreak{}service}, \texttt{payment}, \texttt{appointment} & Six violation counts that must be 0 & Financial and integrity reconciliation \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Evidence: view results}
+
+\shot{15}{Tables and views of \texttt{clinic\_\allowbreak{}db}}{SHOW FULL TABLES WHERE Table\_\allowbreak{}type = 'VIEW'}
+
+\shot{16}{\texttt{v\_\allowbreak{}revenue\_\allowbreak{}by\_\allowbreak{}month}: invoiced (by issue date) and cash received (by payment date)}{SELECT * FROM v\_\allowbreak{}revenue\_\allowbreak{}by\_\allowbreak{}month}
+
+\shot{17}{\texttt{v\_\allowbreak{}invoice\_\allowbreak{}cohort\_\allowbreak{}collection}: collection performance of each invoice cohort}{SELECT * FROM v\_\allowbreak{}invoice\_\allowbreak{}cohort\_\allowbreak{}collection}
+
+\shot{18}{\texttt{v\_\allowbreak{}patients\_\allowbreak{}served\_\allowbreak{}by\_\allowbreak{}month}: completed visits and unique patients}{SELECT * FROM v\_\allowbreak{}patients\_\allowbreak{}served\_\allowbreak{}by\_\allowbreak{}month}
+
+\shot{19}{\texttt{v\_\allowbreak{}doctor\_\allowbreak{}workload} (selected columns; the view itself has 9 columns)\label{fig:view-doctor}}{v\_\allowbreak{}doctor\_\allowbreak{}workload}
+
+\shot{20}{\texttt{v\_\allowbreak{}service\_\allowbreak{}usage} (top 10 by charged revenue)}{v\_\allowbreak{}service\_\allowbreak{}usage}
+
+\shot{21}{\texttt{v\_\allowbreak{}invoice\_\allowbreak{}balance} (invoices with a balance due)}{v\_\allowbreak{}invoice\_\allowbreak{}balance}
+
+\shot{22}{\texttt{v\_\allowbreak{}appointments\_\allowbreak{}summary} (first rows, selected columns; the view itself has 11 columns)\label{fig:view-appt}}{v\_\allowbreak{}appointments\_\allowbreak{}summary}
+
+\shot{23}{\texttt{CALL sp\_\allowbreak{}monthly\_\allowbreak{}revenue\_\allowbreak{}report(2026, 9)}: KPI row (Form Editor view) and daily activity}{CALL sp\_\allowbreak{}monthly\_\allowbreak{}revenue\_\allowbreak{}report(2026, 9)}
+
+\shot{24}{\texttt{CALL sp\_\allowbreak{}monthly\_\allowbreak{}revenue\_\allowbreak{}report(2001, 1)}: a month without data returns zeros, a NULL collection rate and an empty daily set}{CALL sp\_\allowbreak{}monthly\_\allowbreak{}revenue\_\allowbreak{}report(2001, 1)}
+

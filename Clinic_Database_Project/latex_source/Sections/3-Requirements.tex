@@ -1,0 +1,87 @@
+\section{Requirements and Business Rules}\label{sec:req}
+
+\subsection{Stakeholders}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-4\tabcolsep)*250/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*420/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*330/1000\relax}@{}}
+\toprule
+\textbf{Stakeholder} & \textbf{Interest in the system} & \textbf{Database role} \\
+\midrule\endhead
+Receptionist / scheduling staff & Register patients, book visits, avoid double booking & \texttt{role\_\allowbreak{}receptionist} \\
+Doctor & Record diagnoses and prescribe services & \texttt{role\_\allowbreak{}doctor} \\
+Billing accountant & Issue one invoice per completed visit & \texttt{role\_\allowbreak{}billing} (EXECUTE \texttt{sp\_\allowbreak{}create\_\allowbreak{}invoice} only) \\
+Cashier & Record payments and keep balances accurate & \texttt{role\_\allowbreak{}cashier} (INSERT payment, EXECUTE \texttt{sp\_\allowbreak{}add\_\allowbreak{}payment}) \\
+Clinic manager & Read revenue, workload and collection reports & \texttt{role\_\allowbreak{}manager} (views and report procedure only) \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Functional requirements}
+
+The requirements below come from the assignment brief.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-2\tabcolsep)*80/1000\relax}p{\dimexpr(\linewidth-2\tabcolsep)*920/1000\relax}@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} \\
+\midrule\endhead
+R1 & Maintain accurate and consistent data about patients, doctors and billing. \\
+R2 & Track appointments, diagnoses and the services performed in each visit. \\
+R3 & Automatically calculate invoice totals from the prescribed services. \\
+R4 & Track payments and update the invoice payment status automatically. \\
+R5 & Generate reports and visualizations of monthly revenue, number of patients served and doctor workload. \\
+R6 & Integrate with Python for reporting, querying and chart generation. \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Business rules}
+
+Rules marked \textbf{A} are stated or directly implied by the assignment; rules marked \textbf{D} are design assumptions added by the team to make the model complete.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-4\tabcolsep)*70/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*780/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*150/1000\relax}@{}}
+\toprule
+\textbf{\#} & \textbf{Business rule} & \textbf{Origin} \\
+\midrule\endhead
+BR1 & Each appointment belongs to exactly one patient and one doctor; its status is Scheduled, Completed or Cancelled. & A \\
+BR2 & A completed appointment must carry a diagnosis. & D \\
+BR3 & A doctor cannot have two active (non-cancelled) appointments at the same date and time. & D \\
+BR4 & A visit can include several services; a service can be prescribed in many visits. A service appears at most once per visit; repetition is expressed by the quantity. & A / D \\
+BR5 & The price of a prescribed service is the catalogue price at the time of prescription (historical price, \texttt{unit\_\allowbreak{}price\_\allowbreak{}at\_\allowbreak{}visit}); \texttt{total\_\allowbreak{}price} = quantity x \texttt{unit\_\allowbreak{}price\_\allowbreak{}at\_\allowbreak{}visit}. & D \\
+BR6 & An invoice can only be created for a Completed appointment, at most one invoice per appointment, and only if the visit has billable services. & A / D \\
+BR7 & The invoice \texttt{total\_\allowbreak{}amount} equals the sum of the \texttt{total\_\allowbreak{}price} of the visit's services and is maintained automatically. & A \\
+BR8 & A payment must be positive, use cash / card / transfer, reference an existing invoice, not be dated before the invoice and not exceed the outstanding balance. & A / D \\
+BR9 & Payment status is Unpaid (no payment), Partially Paid (0 \textless{} paid \textless{} total) or Paid (paid $\geq$ total) and is maintained automatically. & A \\
+BR10 & An invoiced appointment cannot be cancelled; a service change that would push the invoice total below the amount already paid, or leave the invoice without billable services, is rejected (there is no refund subsystem). & D \\
+BR11 & Staff references (who booked, invoiced or received) are optional but must refer to existing staff; deleting a staff member never deletes financial records. & D \\
+BR12 & Monetary values use DECIMAL(12,2); the sample data is expressed in Vietnamese dong (VND). & D \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Reporting definitions (KPIs)}
+
+The same definitions are used by the views, the stored procedure, the Python program, the CSV files, the charts and the findings.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-2\tabcolsep)*300/1000\relax}p{\dimexpr(\linewidth-2\tabcolsep)*700/1000\relax}@{}}
+\toprule
+\textbf{KPI} & \textbf{Definition} \\
+\midrule\endhead
+Total invoiced amount & Sum of \texttt{total\_\allowbreak{}amount} of the invoices whose \textbf{issue date} falls in the month. \\
+Total payments received (cash receipts) & Sum of payment amounts whose \textbf{payment date} falls in the month, whichever invoice they settle. \\
+Outstanding balance & Invoiced amount minus the payments recorded against the same invoices up to an explicit date: the \textbf{end of the month} in \texttt{sp\_\allowbreak{}monthly\_\allowbreak{}revenue\_\allowbreak{}report} (\texttt{cohort\_\allowbreak{}outstanding\_\allowbreak{}at\_\allowbreak{}month\_\allowbreak{}end}) or \textbf{to date} (all recorded payments) in \texttt{v\_\allowbreak{}invoice\_\allowbreak{}cohort\_\allowbreak{}collection}. \\
+Collection rate (cohort) & Payments against the invoices issued in a month divided by the amount invoiced in that month (same invoice population); NULL when nothing was invoiced. \\
+Completed visits / unique patients served & Completed appointments, and the distinct patients among them, grouped by \textbf{appointment date}; independent of invoices. \\
+Charged service revenue & Sum of quantity x historical price of the services of \textbf{Completed} visits. It is revenue charged to patients, not profit: the database holds no cost data. \\
+\bottomrule
+\end{longtable}
+}
+
+Payments received in a month are never treated as payments of the invoices issued in the same month: an invoice issued in September and paid partly in September and partly in October appears in the September invoiced amount once, and its payments appear in the cash receipts of September and October respectively.
+

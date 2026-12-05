@@ -1,0 +1,7 @@
+# Versions used in the verification run (Python 3.12, MySQL 8.0.46).
+# Other versions were not tested.
+PyMySQL==1.2.4
+cryptography==50.0.2     # required by PyMySQL for MySQL 8 caching_sha2_password logins
+pandas==3.0.6
+matplotlib==3.11.2
+python-dotenv==1.2.4

@@ -1,0 +1,52 @@
+\section{MySQL Implementation: Database and Tables}\label{sec:schema}
+
+\subsection{Environment and execution order}
+
+All code was executed on \textbf{MySQL 8.0.46} (InnoDB, character set utf8mb4) with the server default \texttt{sql\_\allowbreak{}mode}: ONLY\_\allowbreak{}FULL\_\allowbreak{}GROUP\_\allowbreak{}BY, STRICT\_\allowbreak{}TRANS\_\allowbreak{}TABLES, NO\_\allowbreak{}ZERO\_\allowbreak{}IN\_\allowbreak{}DATE, NO\_\allowbreak{}ZERO\_\allowbreak{}DATE, ERROR\_\allowbreak{}FOR\_\allowbreak{}DIVISION\_\allowbreak{}BY\_\allowbreak{}ZERO and NO\_\allowbreak{}ENGINE\_\allowbreak{}SUBSTITUTION. The single file \texttt{clinic\_\allowbreak{}db.\allowbreak{}sql} is the concatenation of six parts that must run in this order. The triggers are created \textbf{after} the sample data, so the loaded values stay exactly as written; the data is consistent with what the triggers would compute, which \texttt{v\_\allowbreak{}integrity\_\allowbreak{}checks} confirms (Section~\ref{sec:seed}).
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{\dimexpr(\linewidth-4\tabcolsep)*200/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*500/1000\relax}p{\dimexpr(\linewidth-4\tabcolsep)*300/1000\relax}@{}}
+\toprule
+\textbf{Part} & \textbf{Content} & \textbf{Why this position} \\
+\midrule\endhead
+1 Schema & DROP/CREATE DATABASE, 8 tables, constraints, indexes & Structure first \\
+2 Sample data & INSERT statements for all tables & Loaded before triggers so values are not altered \\
+3 Functions and procedures & 3 functions and 4 procedures & Triggers call them \\
+4 Triggers & 15 triggers on \texttt{appointment}, \texttt{appointment\_\allowbreak{}service}, \texttt{invoice}, \texttt{payment} & Need the routines of part 3 \\
+5 Views & 8 reporting and reconciliation views & Read-only layer \\
+6 Security & 5 roles and their grants & Needs all objects to exist \\
+\bottomrule
+\end{longtable}
+}
+
+The script must be run by an administrative account: it \textbf{drops and re-creates} \texttt{clinic\_\allowbreak{}db}. Routines use the default DEFINER (the account that ran the script), so that account must keep its privileges.
+
+\subsection{Schema script}
+
+The complete DDL follows. Points worth noting:
+
+\begin{itemize}
+  \item every table is InnoDB; every constraint is named (\texttt{pk\_\allowbreak{}}, \texttt{fk\_\allowbreak{}}, \texttt{uq\_\allowbreak{}}, \texttt{chk\_\allowbreak{}}) so that error messages identify the violated rule;
+  \item CHECK constraints (enforced from MySQL 8.0.16) cover gender, status values, positive amounts and quantities, and the rule that a Completed visit needs a diagnosis;
+  \item \texttt{appointment.\allowbreak{}active\_\allowbreak{}slot\_\allowbreak{}doctor\_\allowbreak{}id} and \texttt{appointment\_\allowbreak{}service.\allowbreak{}total\_\allowbreak{}price} are STORED generated columns (Section~\ref{sec:derived});
+  \item foreign keys use RESTRICT for financial history, SET NULL for optional staff references and CASCADE only for the prescribed services of a visit;
+  \item indexes support the joins and date filters used by the views.
+\end{itemize}
+
+\lstinputlisting[language=MySQL,basicstyle=\ttfamily\scriptsize,numbers=left,numberstyle=\tiny\color{gray},numbersep=5pt]{sql/01_schema.sql}
+
+\subsection{Evidence: tables and structure}
+
+The following screenshots were taken in MySQL Workbench after running \texttt{clinic\_\allowbreak{}db.\allowbreak{}sql}.
+
+\shot{03}{SHOW FULL TABLES: 8 base tables and 8 views}{Result of SHOW FULL TABLES;}
+
+\shot{04}{DESCRIBE appointment (including the generated column)}{DESCRIBE appointment;}
+
+\shot{05}{DESCRIBE appointment\_\allowbreak{}service (historical price and generated total)}{DESCRIBE appointment\_\allowbreak{}service;}
+
+\shot{06}{DESCRIBE invoice}{DESCRIBE invoice;}
+
+\shot{07}{DESCRIBE payment}{DESCRIBE payment;}
+

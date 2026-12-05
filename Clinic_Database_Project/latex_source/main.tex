@@ -1,0 +1,110 @@
+% =====================================================================
+%  Outpatient Clinic (clinic_db) - Final Project Report (Group 6)
+%  Layout taken from the NEU sample report (neu.sty).
+%  Compile:  pdflatex main.tex  (run twice: table of contents, list of figures)
+%  Screenshots: figures/figNN.png (NN = 01..44), already included.
+%  A figure that does not exist yet appears as a red "INSERT FIGURE" box.
+% =====================================================================
+\documentclass[a4paper]{article}
+\usepackage{neu}
+
+\usepackage{lmodern}
+\usepackage{adjustbox}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{microtype}
+\captionsetup{font=small,labelfont=bf}
+
+% ---------------------------------------------------------------------
+%  EDIT THESE FIELDS (cover page)
+
+% ---------------------------------------------------------------------
+\newcommand{\CourseName}{Database System Management}
+\newcommand{\LecturerName}{Tran Duc Minh}
+\newcommand{\MemberA}{Duong Duc Thang -- 11230777}
+\newcommand{\MemberB}{Nguyen Nho Thang -- 11230778}
+\newcommand{\MemberC}{Nguyen Quang Cuong -- 11230740}
+\newcommand{\RepoURL}{} % repository link: to be added later (not shown on the cover)
+\newcommand{\ArchiveName}{clinic\_project\_files.zip}
+\newcommand{\SubmitDate}{6 November 2026}
+
+% ---------------------------------------------------------------------
+%  Helpers
+% ---------------------------------------------------------------------
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.18}
+
+% Figure with placeholder: \shot{NN}{caption}{what to capture}
+%   \shot  : screenshots. Natural size (96 dpi) up to the text width; very wide and tall
+%            screenshots (terminal output, long result grids) go on a rotated landscape page.
+%   \shotp : always portrait (ERD, diagrams, charts).
+\newsavebox{\shotbox}
+\newcommand{\shotmissing}[3]{%
+  \fcolorbox{red!70!black}{red!4}{\parbox{0.93\linewidth}{\centering\vspace{5mm}%
+    {\bfseries\color{red!70!black} INSERT FIGURE \the\numexpr\value{figure}+1\relax\ HERE}\\[2mm]
+    #3\\[1mm]{\small\itshape file: figures/fig#1.png}\vspace{5mm}}}}
+\newcommand{\shotp}[3]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{figures/fig#1.png}{%
+    \adjustbox{max width=\linewidth,max height=0.8\textheight}{\includegraphics[scale=0.75]{figures/fig#1.png}}}{\shotmissing{#1}{#2}{#3}}
+  \caption{#2}
+  \end{figure}}
+\newcommand{\shot}[3]{%
+  \IfFileExists{figures/fig#1.png}{%
+    \sbox{\shotbox}{\includegraphics{figures/fig#1.png}}%
+    \ifdim\wd\shotbox>1000bp
+      \ifdim\dimexpr\ht\shotbox+\dp\shotbox\relax>200bp
+        \begin{sidewaysfigure}\centering
+          \adjustbox{max width=0.96\textheight,max height=0.78\textwidth}{\includegraphics[scale=0.75]{figures/fig#1.png}}
+          \caption{#2}
+        \end{sidewaysfigure}%
+      \else
+        \shotp{#1}{#2}{#3}%
+      \fi
+    \else
+      \shotp{#1}{#2}{#3}%
+    \fi}{\shotp{#1}{#2}{#3}}}
+
+% SQL listings
+\lstdefinelanguage{MySQL}{
+  morekeywords={SELECT,DISTINCT,FROM,JOIN,LEFT,ON,WHERE,AND,OR,NOT,EXISTS,GROUP,BY,
+    HAVING,ORDER,DESC,ASC,LIMIT,AS,CASE,WHEN,THEN,ELSE,END,IS,NULL,CREATE,OR,REPLACE,
+    VIEW,TABLE,DATABASE,DROP,IF,USE,PRIMARY,KEY,FOREIGN,REFERENCES,CONSTRAINT,UNIQUE,
+    CHECK,ENUM,DEFAULT,AUTO_INCREMENT,ENGINE,CHARACTER,SET,COLLATE,INDEX,INSERT,INTO,
+    VALUES,REGEXP,SUM,COUNT,AVG,ROUND,COALESCE,NULLIF,INT,VARCHAR,DECIMAL,DATE,DATETIME,
+    FUNCTION,PROCEDURE,TRIGGER,BEFORE,AFTER,UPDATE,DELETE,FOR,EACH,ROW,BEGIN,DECLARE,RETURN,
+    RETURNS,DETERMINISTIC,READS,SQL,DATA,SIGNAL,SQLSTATE,MESSAGE_TEXT,ELSEIF,CALL,IN,OUT,
+    DELIMITER,GRANT,ROLE,TO,EXECUTE,ON,UNION,ALL,STORED,GENERATED,ALWAYS,UNIQUE,SHARE,
+    START,TRANSACTION,COMMIT,ROLLBACK,RESIGNAL,HANDLER,EXIT,CASCADE,RESTRICT},
+  sensitive=false, morecomment=[l]{--}, morestring=[b]'}
+\lstset{language=MySQL,basicstyle=\ttfamily\footnotesize,keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{gray}\itshape,stringstyle=\color{red!50!black},
+  frame=single,rulecolor=\color{gray!60},backgroundcolor=\color{gray!4},
+  breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,
+  xleftmargin=2pt,xrightmargin=2pt,aboveskip=6pt,belowskip=4pt}
+
+
+\begin{document}
+
+\include{Sections/1-Title}
+\include{Sections/2-Intro}
+\include{Sections/3-Requirements}
+\include{Sections/4-Design}
+\include{Sections/5-Schema}
+\include{Sections/6-Seed}
+\include{Sections/7-Programmability}
+\include{Sections/8-Views}
+\include{Sections/9-Python}
+\include{Sections/10-Testing}
+\include{Sections/11-Findings}
+\include{Sections/12-Conclu}
+\include{Sections/13-References}
+\include{Sections/14-Appendix}
+
+\end{document}

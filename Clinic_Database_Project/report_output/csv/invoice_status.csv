@@ -1,0 +1,4 @@
+payment_status,invoices,invoiced_amount,balance_due
+Paid,14,6940000.0,0.0
+Partially Paid,7,3310000.0,1490000.0
+Unpaid,4,1880000.0,1880000.0
